@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Verse\Node\Expression;
+
+use Verse\Node\Expression;
+
+final readonly class StringLiteral implements Expression
+{
+    public function __construct(public string $value) {}
+}

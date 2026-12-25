@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Verse;
+
+use Verse\Node\Expression;
+use Verse\Node\Statement\VariableKind;
+use Verse\Node\Statement\VariableStatement;
+
+final class TsStatement
+{
+    public static function const(string $name, Expression $value): VariableStatement
+    {
+        return new VariableStatement(VariableKind::Const, $name, $value);
+    }
+
+    public static function let(string $name, ?Expression $value = null): VariableStatement
+    {
+        return new VariableStatement(VariableKind::Let, $name, $value);
+    }
+
+    public static function var(string $name, ?Expression $value = null): VariableStatement
+    {
+        return new VariableStatement(VariableKind::Var, $name, $value);
+    }
+}

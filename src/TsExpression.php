@@ -8,7 +8,10 @@ use Verse\Node\Expression;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\Identifier;
 use Verse\Node\Expression\NullLiteral;
+use Verse\Node\Expression\NumericLiteral;
 use Verse\Node\Expression\ObjectLiteral;
+use Verse\Node\Expression\PrefixOperator;
+use Verse\Node\Expression\PrefixUnaryExpression;
 use Verse\Node\Expression\StringLiteral;
 use Verse\Node\ObjectElement;
 use Verse\Node\ObjectElement\PropertyAssignment;
@@ -28,6 +31,17 @@ final class TsExpression
     public static function null(): NullLiteral
     {
         return new NullLiteral;
+    }
+
+    public static function number(int|float $value): Expression
+    {
+        NumericLiteral::assertExact($value);
+
+        if (NumericLiteral::isNegative($value)) {
+            return new PrefixUnaryExpression(PrefixOperator::Minus, new NumericLiteral(-$value));
+        }
+
+        return new NumericLiteral($value);
     }
 
     public static function object(ObjectElement ...$elements): ObjectLiteral

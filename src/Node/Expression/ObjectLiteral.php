@@ -21,6 +21,11 @@ final readonly class ObjectLiteral implements Expression
         $this->assertUniqueNames();
     }
 
+    public function precedence(): OperatorPrecedence
+    {
+        return OperatorPrecedence::Primary;
+    }
+
     private function assertUniqueNames(): void
     {
         $names = [];

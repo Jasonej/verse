@@ -9,7 +9,10 @@ use Verse\Node\Expression;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\Identifier;
 use Verse\Node\Expression\NullLiteral;
+use Verse\Node\Expression\NumericLiteral;
 use Verse\Node\Expression\ObjectLiteral;
+use Verse\Node\Expression\ParenthesizedExpression;
+use Verse\Node\Expression\PrefixUnaryExpression;
 use Verse\Node\Expression\StringLiteral;
 use Verse\Node\Modifiable;
 use Verse\Node\Modifier;
@@ -46,7 +49,6 @@ final class Printer
 
     private function key(string $name, bool $quoted): string
     {
-        // Written plainly or quoted, this key sets the prototype; only the computed form adds a property.
         if ($name === '__proto__') {
             return "[{$this->string($name)}]";
         }
@@ -57,6 +59,11 @@ final class Printer
     private function modifiers(Modifiable $node): string
     {
         return implode('', array_map(fn(Modifier $modifier): string => $modifier->value.' ', $node->modifiers));
+    }
+
+    private function number(NumericLiteral $number): string
+    {
+        return str_replace(['.0e', 'e+'], 'e', (string) json_encode($number->value));
     }
 
     private function object(ObjectLiteral $object, int $depth): string
@@ -81,13 +88,21 @@ final class Printer
         return "{\n".implode('', $lines).str_repeat(self::INDENT, $depth).'}';
     }
 
+    private function prefixUnary(PrefixUnaryExpression $expression, int $depth): string
+    {
+        return $expression->operator->value.$this->printExpression($expression->operand, $depth);
+    }
+
     private function printExpression(Expression $expression, int $depth = 0): string
     {
         return match (true) {
             $expression instanceof BooleanLiteral => $expression->value ? 'true' : 'false',
             $expression instanceof Identifier => $expression->name,
             $expression instanceof NullLiteral => 'null',
+            $expression instanceof NumericLiteral => $this->number($expression),
             $expression instanceof ObjectLiteral => $this->object($expression, $depth),
+            $expression instanceof ParenthesizedExpression => "({$this->printExpression($expression->expression, $depth)})",
+            $expression instanceof PrefixUnaryExpression => $this->prefixUnary($expression, $depth),
             $expression instanceof StringLiteral => $this->string($expression->value),
             default => throw new InvalidArgumentException('Cannot print '.$expression::class),
         };

@@ -34,4 +34,9 @@ final class Identifier implements Expression
     {
         return preg_match(self::PATTERN, $name) === 1;
     }
+
+    public function precedence(): OperatorPrecedence
+    {
+        return OperatorPrecedence::Primary;
+    }
 }

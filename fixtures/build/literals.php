@@ -16,6 +16,10 @@ return new File()
         TsStatement::const('exportedNull', TsExpression::null())->export(),
     )
     ->add(
+        TsStatement::const('localNumber', TsExpression::number(1.5)),
+        TsStatement::const('exportedNumber', TsExpression::number(-1))->export(),
+    )
+    ->add(
         TsStatement::const('localObject', TsExpression::object()),
         TsStatement::const('exportedObject', TsExpression::object(
             TsExpression::property('content-type', TsExpression::string('application/json')),

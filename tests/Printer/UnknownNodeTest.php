@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Verse\Node\Expression;
+use Verse\Node\Expression\OperatorPrecedence;
 use Verse\Node\ObjectElement;
 use Verse\Node\Statement;
 use Verse\TsExpression;
@@ -10,7 +11,13 @@ use Verse\TsExpression;
 it('refuses to print a node Verse did not define', function (Expression|Statement $node) {
     expect($node)->toPrint('');
 })->with([
-    'expression' => fn() => new class implements Expression {},
+    'expression' => fn() => new class implements Expression
+    {
+        public function precedence(): OperatorPrecedence
+        {
+            return OperatorPrecedence::Primary;
+        }
+    },
     'object element' => fn() => TsExpression::object(new class implements ObjectElement {}),
     'statement' => fn() => new class implements Statement {},
 ])->throws(InvalidArgumentException::class, 'Cannot print');

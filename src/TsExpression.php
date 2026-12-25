@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Verse;
 
 use Verse\Node\Expression;
+use Verse\Node\Expression\ArrayLiteral;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\Identifier;
 use Verse\Node\Expression\NullLiteral;
@@ -18,6 +19,11 @@ use Verse\Node\ObjectElement\PropertyAssignment;
 
 final class TsExpression
 {
+    public static function array(Expression ...$elements): ArrayLiteral
+    {
+        return new ArrayLiteral(...$elements);
+    }
+
     public static function boolean(bool $value): BooleanLiteral
     {
         return new BooleanLiteral($value);

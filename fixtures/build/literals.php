@@ -8,6 +8,13 @@ use Verse\TsStatement;
 
 return new File()
     ->add(
+        TsStatement::const('localArray', TsExpression::array()),
+        TsStatement::const('exportedArray', TsExpression::array(
+            TsExpression::string('draft'),
+            TsExpression::string('published'),
+        ))->export(),
+    )
+    ->add(
         TsStatement::const('localBoolean', TsExpression::boolean(true)),
         TsStatement::const('exportedBoolean', TsExpression::boolean(false))->export(),
     )

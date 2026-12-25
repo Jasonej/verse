@@ -6,6 +6,7 @@ namespace Verse;
 
 use InvalidArgumentException;
 use Verse\Node\Expression;
+use Verse\Node\Expression\ArrayLiteral;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\Identifier;
 use Verse\Node\Expression\NullLiteral;
@@ -36,6 +37,26 @@ final class Printer
             $statement instanceof VariableStatement => $this->variable($statement),
             default => throw new InvalidArgumentException('Cannot print '.$statement::class),
         };
+    }
+
+    private function array(ArrayLiteral $array, int $depth): string
+    {
+        $elements = array_map(
+            fn(Expression $element): string => $this->printExpression($element, $depth + 1),
+            $array->elements,
+        );
+
+        $fitsOneLine = array_all($elements, fn(string $element): bool => !str_contains($element, "\n"));
+
+        if ($fitsOneLine) {
+            return '['.implode(', ', $elements).']';
+        }
+
+        $indent = str_repeat(self::INDENT, $depth + 1);
+
+        $lines = array_map(fn(string $element): string => "{$indent}{$element},\n", $elements);
+
+        return "[\n".implode('', $lines).str_repeat(self::INDENT, $depth).']';
     }
 
     private function element(ObjectElement $element, bool $quoteKeys, int $depth): string
@@ -96,6 +117,7 @@ final class Printer
     private function printExpression(Expression $expression, int $depth = 0): string
     {
         return match (true) {
+            $expression instanceof ArrayLiteral => $this->array($expression, $depth),
             $expression instanceof BooleanLiteral => $expression->value ? 'true' : 'false',
             $expression instanceof Identifier => $expression->name,
             $expression instanceof NullLiteral => 'null',

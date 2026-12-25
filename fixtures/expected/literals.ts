@@ -1,3 +1,6 @@
+const localArray = [];
+export const exportedArray = ['draft', 'published'];
+
 const localBoolean = true;
 export const exportedBoolean = false;
 

@@ -25,8 +25,13 @@ final class Identifier implements Expression
 
     public function __construct(public readonly string $name)
     {
-        if (preg_match(self::PATTERN, $name) !== 1 || in_array($name, [...self::RESERVED_EVERYWHERE, ...self::RESERVED_IN_MODULES], true)) {
+        if (!self::isIdentifierName($name) || in_array($name, [...self::RESERVED_EVERYWHERE, ...self::RESERVED_IN_MODULES], true)) {
             throw new InvalidArgumentException("'{$name}' is not a valid TypeScript identifier.");
         }
+    }
+
+    public static function isIdentifierName(string $name): bool
+    {
+        return preg_match(self::PATTERN, $name) === 1;
     }
 }

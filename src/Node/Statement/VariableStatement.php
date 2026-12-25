@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Verse\Node\Statement;
 
 use InvalidArgumentException;
+use Verse\Node\Concerns\CanExport;
+use Verse\Node\Declaration;
 use Verse\Node\Expression;
 use Verse\Node\Expression\Identifier;
-use Verse\Node\Statement;
 
-final class VariableStatement implements Statement
+final class VariableStatement implements Declaration
 {
+    use CanExport;
+
     public function __construct(
         public readonly VariableKind $kind,
         public readonly Identifier $name,

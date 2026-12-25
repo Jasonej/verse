@@ -8,6 +8,8 @@ use InvalidArgumentException;
 use Verse\Node\Expression;
 use Verse\Node\Expression\Identifier;
 use Verse\Node\Expression\StringLiteral;
+use Verse\Node\Modifiable;
+use Verse\Node\Modifier;
 use Verse\Node\Statement;
 use Verse\Node\Statement\VariableStatement;
 
@@ -30,6 +32,11 @@ final class Printer
         };
     }
 
+    private function modifiers(Modifiable $node): string
+    {
+        return implode('', array_map(fn(Modifier $modifier): string => $modifier->value.' ', $node->modifiers));
+    }
+
     private function string(string $value): string
     {
         $escaped = strtr($value, [
@@ -47,6 +54,6 @@ final class Printer
     {
         $value = $statement->value === null ? '' : " = {$this->expression($statement->value)}";
 
-        return "{$statement->kind->value} {$this->expression($statement->name)}{$value};";
+        return $this->modifiers($statement)."{$statement->kind->value} {$this->expression($statement->name)}{$value};";
     }
 }

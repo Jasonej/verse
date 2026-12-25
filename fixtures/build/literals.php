@@ -9,4 +9,5 @@ use Verse\TsStatement;
 return new File()
     ->add(
         TsStatement::const('localString', TsExpression::string('draft')),
+        TsStatement::const('exportedString', TsExpression::string('published'))->export(),
     );

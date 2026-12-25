@@ -11,8 +11,17 @@
             "Verse\\": "src/"
         }
     },
+    "scripts": {
+        "test": "pest"
+    },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "require-dev": {
+        "pestphp/pest": "^5.5"
     },
     "prefer-stable": true
 }

@@ -1,0 +1,49 @@
+[extensions]
+pest = "on"
+phpunit = "on"
+
+[format]
+preset = "laravel"
+
+[format.rules]
+"format/functions/backtick-to-shell-exec" = true
+"functions/declaration" = { closure-fn-spacing = "none" }
+"imports/ordered" = "on"
+"imports/blank-line-between-groups" = "off"
+"classes/member-separation" = "off"
+"operators/not-with-successor-space" = "off"
+"phpdoc/align" = "off"
+"phpdoc/separation" = "off"
+
+[lint.rules]
+"refactor/rename-phpdoc-tag" = "error"
+"functions/no-unused-closure-use" = "error"
+"style/no-alias-function" = "error"
+"statements/no-empty" = "error"
+"phpdoc/no-superfluous-tags" = { allow-mixed = true, allow-unused-params = true }
+"functions/no-unreachable-default-argument-value" = "error"
+"imports/no-unused" = "error"
+"control-flow/no-useless-return" = "error"
+"style/require-ordered-traits" = "error"
+"phpunit/require-method-casing" = { case = "camel-case" }
+"phpunit/require-protected-setup" = "error"
+"phpdoc/no-access" = "error"
+"phpdoc/no-package" = "error"
+"phpdoc/no-useless-inheritdoc" = "error"
+"classes/prefer-self-in-final" = "error"
+"statements/require-strict-types" = "error"
+"complexity/no-redundant-nullsafe" = "off"
+"dead-code/no-duplicate-array-key" = "off"
+"dead-code/no-unreachable-code" = "off"
+"dead-code/no-unused-constructor-param" = "off"
+"dead-code/no-unused-expression" = "off"
+"dead-code/no-unused-private-constant" = "off"
+"dead-code/no-unused-private-method" = "off"
+
+[[lint.overrides]]
+files = ["src"]
+rules = { "complexity/no-redundant-nullsafe" = "error", "dead-code/no-duplicate-array-key" = "error", "dead-code/no-unreachable-code" = "error", "dead-code/no-unused-constructor-param" = "error", "dead-code/no-unused-expression" = "error", "dead-code/no-unused-private-constant" = "error", "dead-code/no-unused-private-method" = "error" }
+
+[analyse]
+preset = "phpstan/level_10"
+paths = ["src"]

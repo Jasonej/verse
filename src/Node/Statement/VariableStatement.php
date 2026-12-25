@@ -6,13 +6,14 @@ namespace Verse\Node\Statement;
 
 use InvalidArgumentException;
 use Verse\Node\Expression;
+use Verse\Node\Expression\Identifier;
 use Verse\Node\Statement;
 
 final class VariableStatement implements Statement
 {
     public function __construct(
         public readonly VariableKind $kind,
-        public readonly string $name,
+        public readonly Identifier $name,
         public readonly ?Expression $value = null,
     ) {
         if ($kind === VariableKind::Const && $value === null) {

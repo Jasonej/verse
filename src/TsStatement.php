@@ -12,16 +12,16 @@ final class TsStatement
 {
     public static function const(string $name, Expression $value): VariableStatement
     {
-        return new VariableStatement(VariableKind::Const, $name, $value);
+        return new VariableStatement(VariableKind::Const, TsExpression::identifier($name), $value);
     }
 
     public static function let(string $name, ?Expression $value = null): VariableStatement
     {
-        return new VariableStatement(VariableKind::Let, $name, $value);
+        return new VariableStatement(VariableKind::Let, TsExpression::identifier($name), $value);
     }
 
     public static function var(string $name, ?Expression $value = null): VariableStatement
     {
-        return new VariableStatement(VariableKind::Var, $name, $value);
+        return new VariableStatement(VariableKind::Var, TsExpression::identifier($name), $value);
     }
 }

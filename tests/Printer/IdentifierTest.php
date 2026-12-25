@@ -12,3 +12,7 @@ it('prints a name', function () {
 it('can be the value of a const', function () {
     expect(TsStatement::const('current', TsExpression::identifier('status')))->toPrint('const current = status;');
 });
+
+it('prints undefined', function () {
+    expect(TsExpression::undefined())->toPrint('undefined');
+});

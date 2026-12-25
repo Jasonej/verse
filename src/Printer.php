@@ -6,7 +6,9 @@ namespace Verse;
 
 use InvalidArgumentException;
 use Verse\Node\Expression;
+use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\Identifier;
+use Verse\Node\Expression\NullLiteral;
 use Verse\Node\Expression\ObjectLiteral;
 use Verse\Node\Expression\StringLiteral;
 use Verse\Node\Modifiable;
@@ -82,7 +84,9 @@ final class Printer
     private function printExpression(Expression $expression, int $depth = 0): string
     {
         return match (true) {
+            $expression instanceof BooleanLiteral => $expression->value ? 'true' : 'false',
             $expression instanceof Identifier => $expression->name,
+            $expression instanceof NullLiteral => 'null',
             $expression instanceof ObjectLiteral => $this->object($expression, $depth),
             $expression instanceof StringLiteral => $this->string($expression->value),
             default => throw new InvalidArgumentException('Cannot print '.$expression::class),

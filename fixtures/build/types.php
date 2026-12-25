@@ -20,6 +20,10 @@ return new File()
         TsStatement::type('ExportedReference', TsType::reference('ExportedKeyword'))->export(),
     )
     ->add(
+        TsStatement::type('LocalTypeof', TsType::typeof('localValue')),
+        TsStatement::type('ExportedTypeof', TsType::typeof('exportedValue'))->export(),
+    )
+    ->add(
         TsStatement::type('LocalUnion', TsType::union(TsType::string(), TsType::null())),
         TsStatement::type('ExportedUnion', TsType::union(
             TsType::literal('draft'),

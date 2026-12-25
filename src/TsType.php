@@ -9,6 +9,7 @@ use Verse\Node\Type;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
 use Verse\Node\Type\TypeKeyword;
+use Verse\Node\Type\TypeQuery;
 use Verse\Node\Type\TypeReference;
 use Verse\Node\Type\UnionType;
 
@@ -66,6 +67,11 @@ final class TsType
     public static function symbol(): KeywordType
     {
         return new KeywordType(TypeKeyword::Symbol);
+    }
+
+    public static function typeof(string $name): TypeQuery
+    {
+        return new TypeQuery(new Identifier($name));
     }
 
     public static function undefined(): KeywordType

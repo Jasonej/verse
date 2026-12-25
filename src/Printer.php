@@ -20,7 +20,10 @@ use Verse\Node\Modifier;
 use Verse\Node\ObjectElement;
 use Verse\Node\ObjectElement\PropertyAssignment;
 use Verse\Node\Statement;
+use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableStatement;
+use Verse\Node\Type;
+use Verse\Node\Type\KeywordType;
 
 final class Printer
 {
@@ -34,8 +37,17 @@ final class Printer
     public function statement(Statement $statement): string
     {
         return match (true) {
+            $statement instanceof TypeAliasDeclaration => $this->typeAlias($statement),
             $statement instanceof VariableStatement => $this->variable($statement),
             default => throw new InvalidArgumentException('Cannot print '.$statement::class),
+        };
+    }
+
+    public function type(Type $type): string
+    {
+        return match (true) {
+            $type instanceof KeywordType => $type->keyword->value,
+            default => throw new InvalidArgumentException('Cannot print '.$type::class),
         };
     }
 
@@ -141,6 +153,13 @@ final class Printer
         ]);
 
         return "'{$escaped}'";
+    }
+
+    private function typeAlias(TypeAliasDeclaration $declaration): string
+    {
+        $name = $this->printExpression($declaration->name);
+
+        return $this->modifiers($declaration)."type {$name} = {$this->type($declaration->type)};";
     }
 
     private function variable(VariableStatement $statement): string

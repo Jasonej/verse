@@ -173,8 +173,9 @@ final class Printer
 
     private function variable(VariableStatement $statement): string
     {
+        $type = $statement->type === null ? '' : ": {$this->type($statement->type)}";
         $value = $statement->value === null ? '' : " = {$this->printExpression($statement->value)}";
 
-        return $this->modifiers($statement)."{$statement->kind->value} {$this->printExpression($statement->name)}{$value};";
+        return $this->modifiers($statement)."{$statement->kind->value} {$this->printExpression($statement->name)}{$type}{$value};";
     }
 }

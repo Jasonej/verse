@@ -10,4 +10,15 @@ return new File()
     ->add(
         TsStatement::type('LocalKeyword', TsType::string()),
         TsStatement::type('ExportedKeyword', TsType::number())->export(),
+    )
+    ->add(
+        TsStatement::type('LocalLiteral', TsType::literal('draft')),
+        TsStatement::type('ExportedLiteral', TsType::literal(-1))->export(),
+    )
+    ->add(
+        TsStatement::type('LocalUnion', TsType::union(TsType::string(), TsType::null())),
+        TsStatement::type('ExportedUnion', TsType::union(
+            TsType::literal('draft'),
+            TsType::literal('published'),
+        ))->export(),
     );

@@ -24,6 +24,8 @@ use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableStatement;
 use Verse\Node\Type;
 use Verse\Node\Type\KeywordType;
+use Verse\Node\Type\LiteralType;
+use Verse\Node\Type\UnionType;
 
 final class Printer
 {
@@ -47,6 +49,8 @@ final class Printer
     {
         return match (true) {
             $type instanceof KeywordType => $type->keyword->value,
+            $type instanceof LiteralType => $this->printExpression($type->literal),
+            $type instanceof UnionType => $this->union($type),
             default => throw new InvalidArgumentException('Cannot print '.$type::class),
         };
     }
@@ -160,6 +164,11 @@ final class Printer
         $name = $this->printExpression($declaration->name);
 
         return $this->modifiers($declaration)."type {$name} = {$this->type($declaration->type)};";
+    }
+
+    private function union(UnionType $union): string
+    {
+        return implode(' | ', array_map($this->type(...), $union->types));
     }
 
     private function variable(VariableStatement $statement): string

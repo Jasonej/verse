@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Verse;
 
+use Verse\Node\Type;
 use Verse\Node\Type\KeywordType;
+use Verse\Node\Type\LiteralType;
 use Verse\Node\Type\TypeKeyword;
+use Verse\Node\Type\UnionType;
 
 final class TsType
 {
@@ -24,9 +27,23 @@ final class TsType
         return new KeywordType(TypeKeyword::Boolean);
     }
 
+    public static function literal(string|int|float|bool $value): LiteralType
+    {
+        return new LiteralType(match (true) {
+            is_bool($value) => TsExpression::boolean($value),
+            is_string($value) => TsExpression::string($value),
+            default => TsExpression::number($value),
+        });
+    }
+
     public static function never(): KeywordType
     {
         return new KeywordType(TypeKeyword::Never);
+    }
+
+    public static function null(): LiteralType
+    {
+        return new LiteralType(TsExpression::null());
     }
 
     public static function number(): KeywordType
@@ -47,6 +64,11 @@ final class TsType
     public static function undefined(): KeywordType
     {
         return new KeywordType(TypeKeyword::Undefined);
+    }
+
+    public static function union(Type ...$types): UnionType
+    {
+        return new UnionType(...$types);
     }
 
     public static function unknown(): KeywordType

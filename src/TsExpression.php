@@ -39,7 +39,7 @@ final class TsExpression
         return new NullLiteral;
     }
 
-    public static function number(int|float $value): Expression
+    public static function number(int|float $value): NumericLiteral|PrefixUnaryExpression
     {
         NumericLiteral::assertExact($value);
 

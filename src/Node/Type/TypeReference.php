@@ -6,14 +6,17 @@ namespace Verse\Node\Type;
 
 use InvalidArgumentException;
 use Verse\Node\Expression\Identifier;
+use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Type;
 
 final readonly class TypeReference implements Type
 {
-    public function __construct(public Identifier $name)
+    public function __construct(public Identifier|ImportedIdentifier $name)
     {
-        if (TypeKeyword::isBuiltInName($name->name)) {
-            throw new InvalidArgumentException("'{$name->name}' is a built-in type, not a name to refer to.");
+        $local = $name instanceof ImportedIdentifier ? $name->local : $name;
+
+        if (TypeKeyword::isBuiltInName($local->name)) {
+            throw new InvalidArgumentException("'{$local->name}' is a built-in type, not a name to refer to.");
         }
     }
 }

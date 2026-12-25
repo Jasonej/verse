@@ -9,6 +9,7 @@ use Verse\Node\Expression;
 use Verse\Node\Expression\ArrayLiteral;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\Identifier;
+use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Expression\NullLiteral;
 use Verse\Node\Expression\NumericLiteral;
 use Verse\Node\Expression\ObjectLiteral;
@@ -33,9 +34,16 @@ final class Printer
 {
     private const string INDENT = '    ';
 
+    public function __construct(private readonly Imports $imports = new Imports) {}
+
     public function expression(Expression $expression): string
     {
         return $this->printExpression($expression);
+    }
+
+    public function imports(): string
+    {
+        return implode('', array_map($this->import(...), $this->imports->byPath()));
     }
 
     public function statement(Statement $statement): string
@@ -52,8 +60,8 @@ final class Printer
         return match (true) {
             $type instanceof KeywordType => $type->keyword->value,
             $type instanceof LiteralType => $this->printExpression($type->literal),
-            $type instanceof TypeQuery => "typeof {$this->printExpression($type->name)}",
-            $type instanceof TypeReference => $this->printExpression($type->name),
+            $type instanceof TypeQuery => "typeof {$this->name($type->name, typeOnly: true)}",
+            $type instanceof TypeReference => $this->name($type->name, typeOnly: true),
             $type instanceof UnionType => $this->union($type),
             default => throw new InvalidArgumentException('Cannot print '.$type::class),
         };
@@ -88,6 +96,26 @@ final class Printer
         };
     }
 
+    /** @param non-empty-list<array{from: string, name: string, local: string, typeOnly: bool}> $bindings */
+    private function import(array $bindings): string
+    {
+        $typeOnly = array_all($bindings, fn(array $binding): bool => $binding['typeOnly']);
+
+        $specifiers = array_map(
+            function (array $binding) use ($typeOnly): string {
+                $inline = $binding['typeOnly'] && !$typeOnly ? 'type ' : '';
+                $rename = $binding['name'] === $binding['local'] ? '' : " as {$binding['local']}";
+
+                return $inline.$binding['name'].$rename;
+            },
+            $bindings,
+        );
+
+        $keyword = $typeOnly ? 'import type' : 'import';
+
+        return "{$keyword} { ".implode(', ', $specifiers)." } from {$this->string($bindings[0]['from'])};\n";
+    }
+
     private function key(string $name, bool $quoted): string
     {
         if ($name === '__proto__') {
@@ -100,6 +128,17 @@ final class Printer
     private function modifiers(Modifiable $node): string
     {
         return implode('', array_map(fn(Modifier $modifier): string => $modifier->value.' ', $node->modifiers));
+    }
+
+    private function name(Identifier|ImportedIdentifier $name, bool $typeOnly): string
+    {
+        if ($name instanceof Identifier) {
+            return $name->name;
+        }
+
+        $this->imports->add($name, $typeOnly);
+
+        return $name->local->name;
     }
 
     private function number(NumericLiteral $number): string
@@ -140,6 +179,7 @@ final class Printer
             $expression instanceof ArrayLiteral => $this->array($expression, $depth),
             $expression instanceof BooleanLiteral => $expression->value ? 'true' : 'false',
             $expression instanceof Identifier => $expression->name,
+            $expression instanceof ImportedIdentifier => $this->name($expression, typeOnly: false),
             $expression instanceof NullLiteral => 'null',
             $expression instanceof NumericLiteral => $this->number($expression),
             $expression instanceof ObjectLiteral => $this->object($expression, $depth),

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Verse;
 
+use InvalidArgumentException;
+use Verse\Node\Declaration;
 use Verse\Node\Statement;
 
 final class File
@@ -22,7 +24,8 @@ final class File
 
     public function print(): string
     {
-        $printer = new Printer;
+        $imports = new Imports;
+        $printer = new Printer($imports);
 
         $groups = array_map(
             fn(array $group): string => implode('', array_map(
@@ -32,6 +35,21 @@ final class File
             $this->groups,
         );
 
-        return implode("\n", $groups);
+        $body = implode("\n", $groups);
+
+        $this->assertNoDeclarationClashes($imports);
+
+        $header = $printer->imports();
+
+        return $header === '' ? $body : "{$header}\n{$body}";
+    }
+
+    private function assertNoDeclarationClashes(Imports $imports): void
+    {
+        foreach (array_merge(...$this->groups) as $statement) {
+            if ($statement instanceof Declaration && $imports->has($statement->name->name)) {
+                throw new InvalidArgumentException("'{$statement->name->name}' is both imported and declared. Rename the import with `as:`.");
+            }
+        }
     }
 }

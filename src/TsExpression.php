@@ -8,6 +8,7 @@ use Verse\Node\Expression;
 use Verse\Node\Expression\ArrayLiteral;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\Identifier;
+use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Expression\NullLiteral;
 use Verse\Node\Expression\NumericLiteral;
 use Verse\Node\Expression\ObjectLiteral;
@@ -29,9 +30,9 @@ final class TsExpression
         return new BooleanLiteral($value);
     }
 
-    public static function identifier(string $name): Identifier
+    public static function identifier(string $name, ?string $from = null, ?string $as = null): Identifier|ImportedIdentifier
     {
-        return new Identifier($name);
+        return ImportedIdentifier::for($name, $from, $as);
     }
 
     public static function null(): NullLiteral
@@ -67,6 +68,6 @@ final class TsExpression
 
     public static function undefined(): Identifier
     {
-        return self::identifier('undefined');
+        return new Identifier('undefined');
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Verse;
 
-use Verse\Node\Expression\Identifier;
+use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Type;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
@@ -54,9 +54,9 @@ final class TsType
         return new KeywordType(TypeKeyword::Number);
     }
 
-    public static function reference(string $name): TypeReference
+    public static function reference(string $name, ?string $from = null, ?string $as = null): TypeReference
     {
-        return new TypeReference(new Identifier($name));
+        return new TypeReference(ImportedIdentifier::for($name, $from, $as));
     }
 
     public static function string(): KeywordType
@@ -69,9 +69,9 @@ final class TsType
         return new KeywordType(TypeKeyword::Symbol);
     }
 
-    public static function typeof(string $name): TypeQuery
+    public static function typeof(string $name, ?string $from = null, ?string $as = null): TypeQuery
     {
-        return new TypeQuery(new Identifier($name));
+        return new TypeQuery(ImportedIdentifier::for($name, $from, $as));
     }
 
     public static function undefined(): KeywordType

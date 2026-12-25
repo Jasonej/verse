@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Verse;
 
 use Verse\Node\Expression;
+use Verse\Node\Expression\Identifier;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableKind;
 use Verse\Node\Statement\VariableStatement;
@@ -14,21 +15,21 @@ final class TsStatement
 {
     public static function const(string $name, Expression $value): VariableStatement
     {
-        return new VariableStatement(VariableKind::Const, TsExpression::identifier($name), $value);
+        return new VariableStatement(VariableKind::Const, new Identifier($name), $value);
     }
 
     public static function let(string $name, ?Expression $value = null): VariableStatement
     {
-        return new VariableStatement(VariableKind::Let, TsExpression::identifier($name), $value);
+        return new VariableStatement(VariableKind::Let, new Identifier($name), $value);
     }
 
     public static function type(string $name, Type $type): TypeAliasDeclaration
     {
-        return new TypeAliasDeclaration(TsExpression::identifier($name), $type);
+        return new TypeAliasDeclaration(new Identifier($name), $type);
     }
 
     public static function var(string $name, ?Expression $value = null): VariableStatement
     {
-        return new VariableStatement(VariableKind::Var, TsExpression::identifier($name), $value);
+        return new VariableStatement(VariableKind::Var, new Identifier($name), $value);
     }
 }

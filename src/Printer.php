@@ -25,6 +25,7 @@ use Verse\Node\Statement\VariableStatement;
 use Verse\Node\Type;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
+use Verse\Node\Type\TypeReference;
 use Verse\Node\Type\UnionType;
 
 final class Printer
@@ -50,6 +51,7 @@ final class Printer
         return match (true) {
             $type instanceof KeywordType => $type->keyword->value,
             $type instanceof LiteralType => $this->printExpression($type->literal),
+            $type instanceof TypeReference => $this->printExpression($type->name),
             $type instanceof UnionType => $this->union($type),
             default => throw new InvalidArgumentException('Cannot print '.$type::class),
         };

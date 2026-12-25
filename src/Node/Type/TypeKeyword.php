@@ -16,4 +16,9 @@ enum TypeKeyword: string
     case Undefined = 'undefined';
     case Unknown = 'unknown';
     case Void = 'void';
+
+    public static function isBuiltInName(string $name): bool
+    {
+        return $name === 'object' || self::tryFrom($name) !== null;
+    }
 }

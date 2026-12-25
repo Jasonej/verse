@@ -16,6 +16,10 @@ return new File()
         TsStatement::type('ExportedLiteral', TsType::literal(-1))->export(),
     )
     ->add(
+        TsStatement::type('LocalReference', TsType::reference('LocalKeyword')),
+        TsStatement::type('ExportedReference', TsType::reference('ExportedKeyword'))->export(),
+    )
+    ->add(
         TsStatement::type('LocalUnion', TsType::union(TsType::string(), TsType::null())),
         TsStatement::type('ExportedUnion', TsType::union(
             TsType::literal('draft'),

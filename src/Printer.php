@@ -33,10 +33,13 @@ use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
 use Verse\Node\Type\ParenthesizedType;
 use Verse\Node\Type\QualifiedName;
+use Verse\Node\Type\TypeLiteral;
 use Verse\Node\Type\TypeOperator;
 use Verse\Node\Type\TypeQuery;
 use Verse\Node\Type\TypeReference;
 use Verse\Node\Type\UnionType;
+use Verse\Node\TypeElement;
+use Verse\Node\TypeElement\PropertySignature;
 
 final class Printer
 {
@@ -65,18 +68,7 @@ final class Printer
 
     public function type(Type $type): string
     {
-        return match (true) {
-            $type instanceof ArrayType => "{$this->type($type->elementType)}[]",
-            $type instanceof IndexedAccessType => "{$this->type($type->objectType)}[{$this->type($type->indexType)}]",
-            $type instanceof KeywordType => $type->keyword->value,
-            $type instanceof LiteralType => $this->printExpression($type->literal),
-            $type instanceof ParenthesizedType => "({$this->type($type->type)})",
-            $type instanceof TypeOperator => "{$type->operator->value} {$this->type($type->type)}",
-            $type instanceof TypeQuery => "typeof {$this->name($type->name, typeOnly: true)}",
-            $type instanceof TypeReference => $this->typeReference($type),
-            $type instanceof UnionType => $this->union($type),
-            default => throw new InvalidArgumentException('Cannot print '.$type::class),
-        };
+        return $this->printType($type);
     }
 
     private function array(ArrayLiteral $array, int $depth): string
@@ -219,6 +211,23 @@ final class Printer
         };
     }
 
+    private function printType(Type $type, int $depth = 0): string
+    {
+        return match (true) {
+            $type instanceof ArrayType => "{$this->printType($type->elementType, $depth)}[]",
+            $type instanceof IndexedAccessType => "{$this->printType($type->objectType, $depth)}[{$this->printType($type->indexType, $depth)}]",
+            $type instanceof KeywordType => $type->keyword->value,
+            $type instanceof LiteralType => $this->printExpression($type->literal),
+            $type instanceof ParenthesizedType => "({$this->printType($type->type, $depth)})",
+            $type instanceof TypeLiteral => $this->typeLiteral($type, $depth),
+            $type instanceof TypeOperator => "{$type->operator->value} {$this->printType($type->type, $depth)}",
+            $type instanceof TypeQuery => "typeof {$this->name($type->name, typeOnly: true)}",
+            $type instanceof TypeReference => $this->typeReference($type, $depth),
+            $type instanceof UnionType => $this->union($type, $depth),
+            default => throw new InvalidArgumentException('Cannot print '.$type::class),
+        };
+    }
+
     private function string(string $value): string
     {
         $escaped = strtr($value, [
@@ -236,10 +245,41 @@ final class Printer
     {
         $name = $this->printExpression($declaration->name);
 
-        return $this->modifiers($declaration)."type {$name} = {$this->type($declaration->type)};";
+        return $this->modifiers($declaration)."type {$name} = {$this->printType($declaration->type)};";
     }
 
-    private function typeReference(TypeReference $reference): string
+    private function typeElement(TypeElement $element, bool $quoteKeys, int $depth): string
+    {
+        return match (true) {
+            $element instanceof PropertySignature => $this->key($element->name, $quoteKeys)
+                .($element->optional ? '?' : '').': '.$this->printType($element->type, $depth),
+            default => throw new InvalidArgumentException('Cannot print '.$element::class),
+        };
+    }
+
+    private function typeLiteral(TypeLiteral $literal, int $depth): string
+    {
+        if ($literal->members === []) {
+            return '{}';
+        }
+
+        $quoteKeys = array_any(
+            $literal->members,
+            fn(TypeElement $member): bool => $member instanceof PropertySignature
+                && !Identifier::isIdentifierName($member->name),
+        );
+
+        $indent = str_repeat(self::INDENT, $depth + 1);
+
+        $lines = array_map(
+            fn(TypeElement $member): string => $indent.$this->typeElement($member, $quoteKeys, $depth + 1).";\n",
+            $literal->members,
+        );
+
+        return "{\n".implode('', $lines).str_repeat(self::INDENT, $depth).'}';
+    }
+
+    private function typeReference(TypeReference $reference, int $depth): string
     {
         $name = $this->name($reference->name, typeOnly: true);
 
@@ -247,17 +287,22 @@ final class Printer
             return $name;
         }
 
-        return "{$name}<".implode(', ', array_map($this->type(...), $reference->typeArguments)).'>';
+        $typeArguments = array_map(
+            fn(Type $type): string => $this->printType($type, $depth),
+            $reference->typeArguments,
+        );
+
+        return "{$name}<".implode(', ', $typeArguments).'>';
     }
 
-    private function union(UnionType $union): string
+    private function union(UnionType $union, int $depth): string
     {
-        return implode(' | ', array_map($this->type(...), $union->types));
+        return implode(' | ', array_map(fn(Type $type): string => $this->printType($type, $depth), $union->types));
     }
 
     private function variable(VariableStatement $statement): string
     {
-        $type = $statement->type === null ? '' : ": {$this->type($statement->type)}";
+        $type = $statement->type === null ? '' : ": {$this->printType($statement->type)}";
         $value = $statement->value === null ? '' : " = {$this->printExpression($statement->value)}";
 
         return $this->modifiers($statement)."{$statement->kind->value} {$this->printExpression($statement->name)}{$type}{$value};";

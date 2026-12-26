@@ -13,6 +13,12 @@ export type ExportedKeyword = number;
 type LocalLiteral = 'draft';
 export type ExportedLiteral = -1;
 
+type LocalObject = {};
+export type ExportedObject = {
+    id: number;
+    title?: string | null;
+};
+
 type LocalQualifiedReference = Intl.Collator;
 export type ExportedQualifiedReference = Intl.NumberFormat;
 

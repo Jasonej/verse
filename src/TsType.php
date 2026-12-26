@@ -12,11 +12,14 @@ use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
 use Verse\Node\Type\QualifiedName;
 use Verse\Node\Type\TypeKeyword;
+use Verse\Node\Type\TypeLiteral;
 use Verse\Node\Type\TypeOperator;
 use Verse\Node\Type\TypeOperatorKind;
 use Verse\Node\Type\TypeQuery;
 use Verse\Node\Type\TypeReference;
 use Verse\Node\Type\UnionType;
+use Verse\Node\TypeElement;
+use Verse\Node\TypeElement\PropertySignature;
 
 final class TsType
 {
@@ -74,6 +77,11 @@ final class TsType
         return new KeywordType(TypeKeyword::Number);
     }
 
+    public static function property(string $name, Type $type): PropertySignature
+    {
+        return new PropertySignature($name, $type);
+    }
+
     /**
      * @param string|non-empty-list<string> $name the parts of a dotted name, such as `['z', 'infer']`; `from:` and
      *                                            `as:` apply to the first
@@ -98,6 +106,11 @@ final class TsType
     public static function symbol(): KeywordType
     {
         return new KeywordType(TypeKeyword::Symbol);
+    }
+
+    public static function typeLiteral(TypeElement ...$members): TypeLiteral
+    {
+        return new TypeLiteral(...$members);
     }
 
     public static function typeof(string $name, ?string $from = null, ?string $as = null): TypeQuery

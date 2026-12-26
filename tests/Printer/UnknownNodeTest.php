@@ -9,7 +9,9 @@ use Verse\Node\ObjectElement;
 use Verse\Node\Statement;
 use Verse\Node\Type;
 use Verse\Node\Type\TypePrecedence;
+use Verse\Node\TypeElement;
 use Verse\TsExpression;
+use Verse\TsType;
 
 it('refuses to print a node Verse did not define', function (Expression|Statement|Type $node) {
     expect($node)->toPrint('');
@@ -32,4 +34,5 @@ it('refuses to print a node Verse did not define', function (Expression|Statemen
             return TypePrecedence::Primary;
         }
     },
+    'type element' => fn() => TsType::typeLiteral(new class implements TypeElement {}),
 ])->throws(InvalidArgumentException::class, 'Cannot print');

@@ -41,6 +41,13 @@ return new File()
         TsStatement::type('ExportedLiteral', TsType::literal(-1))->export(),
     )
     ->add(
+        TsStatement::type('LocalObject', TsType::typeLiteral()),
+        TsStatement::type('ExportedObject', TsType::typeLiteral(
+            TsType::property('id', TsType::number()),
+            TsType::property('title', TsType::union(TsType::string(), TsType::null()))->optional(),
+        ))->export(),
+    )
+    ->add(
         TsStatement::type('LocalQualifiedReference', TsType::reference(['Intl', 'Collator'])),
         TsStatement::type('ExportedQualifiedReference', TsType::reference(['Intl', 'NumberFormat']))->export(),
     )

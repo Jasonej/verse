@@ -6,6 +6,8 @@ namespace Verse;
 
 use Verse\Node\Expression;
 use Verse\Node\Expression\ArrayLiteral;
+use Verse\Node\Expression\BinaryExpression;
+use Verse\Node\Expression\BinaryOperator;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\ConstAssertion;
 use Verse\Node\Expression\Identifier;
@@ -30,6 +32,11 @@ final class TsExpression
     public static function asConst(Expression $expression): ConstAssertion
     {
         return new ConstAssertion($expression);
+    }
+
+    public static function binary(Expression $left, BinaryOperator $operator, Expression $right): BinaryExpression
+    {
+        return new BinaryExpression($left, $operator, $right);
     }
 
     public static function boolean(bool $value): BooleanLiteral

@@ -3,6 +3,9 @@ export const exportedAsConst = {
     Draft: 'draft',
 } as const;
 
+const localBinary = 1 + 1;
+export const exportedBinary = localBinary > 1 && localBinary < 3;
+
 const localCall = String(1);
 export const exportedCall = Object.keys({
     draft: 'Draft',

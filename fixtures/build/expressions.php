@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Verse\File;
+use Verse\Node\Expression\BinaryOperator;
 use Verse\Node\Expression\PrefixOperator;
 use Verse\TsExpression;
 use Verse\TsStatement;
@@ -13,6 +14,18 @@ return new File()
         TsStatement::const('exportedAsConst', TsExpression::asConst(TsExpression::object(
             TsExpression::property('Draft', TsExpression::string('draft')),
         )))->export(),
+    )
+    ->add(
+        TsStatement::const('localBinary', TsExpression::binary(
+            TsExpression::number(1),
+            BinaryOperator::Plus,
+            TsExpression::number(1),
+        )),
+        TsStatement::const('exportedBinary', TsExpression::binary(
+            TsExpression::binary(TsExpression::identifier('localBinary'), BinaryOperator::GreaterThan, TsExpression::number(1)),
+            BinaryOperator::AmpersandAmpersand,
+            TsExpression::binary(TsExpression::identifier('localBinary'), BinaryOperator::LessThan, TsExpression::number(3)),
+        ))->export(),
     )
     ->add(
         TsStatement::const('localCall', TsExpression::identifier('String')->call(TsExpression::number(1))),

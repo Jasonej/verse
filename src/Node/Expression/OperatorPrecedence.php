@@ -7,7 +7,14 @@ namespace Verse\Node\Expression;
 /** How tightly an expression binds, loosest first. */
 enum OperatorPrecedence
 {
+    case Coalesce;
+    case LogicalOr;
+    case LogicalAnd;
+    case Equality;
     case Relational;
+    case Additive;
+    case Multiplicative;
+    case Exponentiation;
     case Unary;
     case Member;
     case Primary;

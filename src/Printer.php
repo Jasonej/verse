@@ -7,6 +7,7 @@ namespace Verse;
 use InvalidArgumentException;
 use Verse\Node\Expression;
 use Verse\Node\Expression\ArrayLiteral;
+use Verse\Node\Expression\BinaryExpression;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\CallExpression;
 use Verse\Node\Expression\ConstAssertion;
@@ -90,6 +91,14 @@ final class Printer
         $lines = array_map(fn(string $element): string => "{$indent}{$element},\n", $elements);
 
         return "[\n".implode('', $lines).str_repeat(self::INDENT, $depth).']';
+    }
+
+    private function binary(BinaryExpression $binary, int $depth): string
+    {
+        $left = $this->printExpression($binary->left, $depth);
+        $right = $this->printExpression($binary->right, $depth);
+
+        return "{$left} {$binary->operator->value} {$right}";
     }
 
     private function call(CallExpression $call, int $depth): string
@@ -196,6 +205,7 @@ final class Printer
     {
         return match (true) {
             $expression instanceof ArrayLiteral => $this->array($expression, $depth),
+            $expression instanceof BinaryExpression => $this->binary($expression, $depth),
             $expression instanceof BooleanLiteral => $expression->value ? 'true' : 'false',
             $expression instanceof CallExpression => $this->call($expression, $depth),
             $expression instanceof ConstAssertion => "{$this->printExpression($expression->expression, $depth)} as const",

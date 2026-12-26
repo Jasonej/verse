@@ -19,4 +19,9 @@ final readonly class TypeReference implements Type
             throw new InvalidArgumentException("'{$local->name}' is a built-in type, not a name to refer to.");
         }
     }
+
+    public function precedence(): TypePrecedence
+    {
+        return TypePrecedence::Primary;
+    }
 }

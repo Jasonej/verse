@@ -1,3 +1,6 @@
+type LocalKeyof = keyof LocalKeyword;
+export type ExportedKeyof = keyof (LocalKeyword | ExportedKeyword);
+
 type LocalKeyword = string;
 export type ExportedKeyword = number;
 

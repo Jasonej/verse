@@ -11,4 +11,9 @@ use Verse\Node\Type;
 final readonly class TypeQuery implements Type
 {
     public function __construct(public Identifier|ImportedIdentifier $name) {}
+
+    public function precedence(): TypePrecedence
+    {
+        return TypePrecedence::Primary;
+    }
 }

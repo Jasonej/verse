@@ -29,6 +29,8 @@ use Verse\Node\Statement\VariableStatement;
 use Verse\Node\Type;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
+use Verse\Node\Type\ParenthesizedType;
+use Verse\Node\Type\TypeOperator;
 use Verse\Node\Type\TypeQuery;
 use Verse\Node\Type\TypeReference;
 use Verse\Node\Type\UnionType;
@@ -63,6 +65,8 @@ final class Printer
         return match (true) {
             $type instanceof KeywordType => $type->keyword->value,
             $type instanceof LiteralType => $this->printExpression($type->literal),
+            $type instanceof ParenthesizedType => "({$this->type($type->type)})",
+            $type instanceof TypeOperator => "{$type->operator->value} {$this->type($type->type)}",
             $type instanceof TypeQuery => "typeof {$this->name($type->name, typeOnly: true)}",
             $type instanceof TypeReference => $this->name($type->name, typeOnly: true),
             $type instanceof UnionType => $this->union($type),

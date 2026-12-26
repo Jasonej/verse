@@ -16,4 +16,9 @@ final readonly class LiteralType implements Type
     public function __construct(
         public BooleanLiteral|NullLiteral|NumericLiteral|PrefixUnaryExpression|StringLiteral $literal,
     ) {}
+
+    public function precedence(): TypePrecedence
+    {
+        return TypePrecedence::Primary;
+    }
 }

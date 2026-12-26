@@ -8,6 +8,7 @@ use Verse\Node\Expression\OperatorPrecedence;
 use Verse\Node\ObjectElement;
 use Verse\Node\Statement;
 use Verse\Node\Type;
+use Verse\Node\Type\TypePrecedence;
 use Verse\TsExpression;
 
 it('refuses to print a node Verse did not define', function (Expression|Statement|Type $node) {
@@ -24,5 +25,11 @@ it('refuses to print a node Verse did not define', function (Expression|Statemen
     },
     'object element' => fn() => TsExpression::object(new class implements ObjectElement {}),
     'statement' => fn() => new class implements Statement {},
-    'type' => fn() => new class implements Type {},
+    'type' => fn() => new class implements Type
+    {
+        public function precedence(): TypePrecedence
+        {
+            return TypePrecedence::Primary;
+        }
+    },
 ])->throws(InvalidArgumentException::class, 'Cannot print');

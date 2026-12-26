@@ -20,4 +20,9 @@ final readonly class UnionType implements Type
 
         $this->types = array_values($types);
     }
+
+    public function precedence(): TypePrecedence
+    {
+        return TypePrecedence::Union;
+    }
 }

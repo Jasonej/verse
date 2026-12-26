@@ -9,6 +9,13 @@ use Verse\TsType;
 
 return new File()
     ->add(
+        TsStatement::type('LocalKeyof', TsType::keyof(TsType::reference('LocalKeyword'))),
+        TsStatement::type('ExportedKeyof', TsType::keyof(TsType::union(
+            TsType::reference('LocalKeyword'),
+            TsType::reference('ExportedKeyword'),
+        )))->export(),
+    )
+    ->add(
         TsStatement::type('LocalKeyword', TsType::string()),
         TsStatement::type('ExportedKeyword', TsType::number())->export(),
     )

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Verse\Node\Expression;
 
+use Verse\Node\Concerns\CanChain;
 use Verse\Node\Expression;
 
 final readonly class PrefixUnaryExpression implements Expression
 {
+    use CanChain;
+
     public Expression $operand;
 
     public function __construct(

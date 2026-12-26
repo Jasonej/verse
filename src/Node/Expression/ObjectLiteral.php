@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Verse\Node\Expression;
 
 use InvalidArgumentException;
+use Verse\Node\Concerns\CanChain;
 use Verse\Node\Expression;
 use Verse\Node\ObjectElement;
 use Verse\Node\ObjectElement\PropertyAssignment;
 
 final readonly class ObjectLiteral implements Expression
 {
+    use CanChain;
+
     /** @var list<ObjectElement> */
     public array $elements;
 

@@ -15,6 +15,7 @@ use Verse\Node\Expression\NumericLiteral;
 use Verse\Node\Expression\ObjectLiteral;
 use Verse\Node\Expression\ParenthesizedExpression;
 use Verse\Node\Expression\PrefixUnaryExpression;
+use Verse\Node\Expression\PropertyAccessExpression;
 use Verse\Node\Expression\StringLiteral;
 use Verse\Node\Modifiable;
 use Verse\Node\Modifier;
@@ -185,6 +186,7 @@ final class Printer
             $expression instanceof ObjectLiteral => $this->object($expression, $depth),
             $expression instanceof ParenthesizedExpression => "({$this->printExpression($expression->expression, $depth)})",
             $expression instanceof PrefixUnaryExpression => $this->prefixUnary($expression, $depth),
+            $expression instanceof PropertyAccessExpression => "{$this->printExpression($expression->expression, $depth)}.{$expression->name}",
             $expression instanceof StringLiteral => $this->string($expression->value),
             default => throw new InvalidArgumentException('Cannot print '.$expression::class),
         };

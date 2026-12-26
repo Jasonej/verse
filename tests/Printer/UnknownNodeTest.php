@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Verse\Node\Concerns\CanChain;
 use Verse\Node\Expression;
 use Verse\Node\Expression\OperatorPrecedence;
 use Verse\Node\ObjectElement;
@@ -14,6 +15,8 @@ it('refuses to print a node Verse did not define', function (Expression|Statemen
 })->with([
     'expression' => fn() => new class implements Expression
     {
+        use CanChain;
+
         public function precedence(): OperatorPrecedence
         {
             return OperatorPrecedence::Primary;

@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Verse\Node\Expression;
 
 use InvalidArgumentException;
+use Verse\Node\Concerns\CanChain;
 use Verse\Node\Expression;
 
 final readonly class ImportedIdentifier implements Expression
 {
+    use CanChain;
+
     public function __construct(
         public Identifier $local,
         public string $from,

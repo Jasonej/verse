@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Verse\Node\Expression;
 
 use InvalidArgumentException;
+use Verse\Node\Concerns\CanChain;
 use Verse\Node\Expression;
 
 final class Identifier implements Expression
 {
+    use CanChain;
+
     private const string PATTERN = '/^[$_\p{L}\p{Nl}][$\x{200C}\x{200D}\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}]*$/Du';
 
     private const array RESERVED_EVERYWHERE = [

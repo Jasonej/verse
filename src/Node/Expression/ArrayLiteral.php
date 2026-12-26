@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Verse\Node\Expression;
 
+use Verse\Node\Concerns\CanChain;
 use Verse\Node\Expression;
 
 final readonly class ArrayLiteral implements Expression
 {
+    use CanChain;
+
     /** @var list<Expression> */
     public array $elements;
 

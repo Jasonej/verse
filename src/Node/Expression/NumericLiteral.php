@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Verse\Node\Expression;
 
 use InvalidArgumentException;
+use Verse\Node\Concerns\CanChain;
 use Verse\Node\Expression;
 
 final readonly class NumericLiteral implements Expression
 {
+    use CanChain;
+
     private const int MAX_SAFE_INTEGER = 9007199254740991;
 
     public function __construct(public int|float $value)

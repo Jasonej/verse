@@ -10,6 +10,9 @@ export type ExportedKeyword = number;
 type LocalLiteral = 'draft';
 export type ExportedLiteral = -1;
 
+type LocalQualifiedReference = Intl.Collator;
+export type ExportedQualifiedReference = Intl.NumberFormat;
+
 type LocalReference = LocalKeyword;
 export type ExportedReference = ExportedKeyword;
 

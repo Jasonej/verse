@@ -86,3 +86,7 @@ it('rejects one name imported from two places', function () {
 it('rejects an import with the name of a declaration in the file', function () {
     printAlias(TsType::reference('Alias', from: './alias'));
 })->throws(InvalidArgumentException::class);
+
+it('imports the first part of a dotted name', function () {
+    expect(printAlias(TsType::reference(['z', 'infer'], from: 'zod')))->toBe("import type { z } from 'zod';\n\ntype Alias = z.infer;\n");
+});

@@ -34,6 +34,10 @@ return new File()
         TsStatement::type('ExportedLiteral', TsType::literal(-1))->export(),
     )
     ->add(
+        TsStatement::type('LocalQualifiedReference', TsType::reference(['Intl', 'Collator'])),
+        TsStatement::type('ExportedQualifiedReference', TsType::reference(['Intl', 'NumberFormat']))->export(),
+    )
+    ->add(
         TsStatement::type('LocalReference', TsType::reference('LocalKeyword')),
         TsStatement::type('ExportedReference', TsType::reference('ExportedKeyword'))->export(),
     )

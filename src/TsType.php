@@ -9,6 +9,7 @@ use Verse\Node\Type;
 use Verse\Node\Type\IndexedAccessType;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
+use Verse\Node\Type\QualifiedName;
 use Verse\Node\Type\TypeKeyword;
 use Verse\Node\Type\TypeOperator;
 use Verse\Node\Type\TypeOperatorKind;
@@ -67,9 +68,20 @@ final class TsType
         return new KeywordType(TypeKeyword::Number);
     }
 
-    public static function reference(string $name, ?string $from = null, ?string $as = null): TypeReference
+    /**
+     * @param string|non-empty-list<string> $name the parts of a dotted name, such as `['z', 'infer']`; `from:` and
+     *                                            `as:` apply to the first
+     */
+    public static function reference(string|array $name, ?string $from = null, ?string $as = null): TypeReference
     {
-        return new TypeReference(ImportedIdentifier::for($name, $from, $as));
+        $parts = (array) $name;
+        $entity = ImportedIdentifier::for($parts[0], $from, $as);
+
+        foreach (array_slice($parts, 1) as $part) {
+            $entity = new QualifiedName($entity, $part);
+        }
+
+        return new TypeReference($entity);
     }
 
     public static function string(): KeywordType

@@ -11,8 +11,12 @@ use Verse\Node\Type;
 
 final readonly class TypeReference implements Type
 {
-    public function __construct(public Identifier|ImportedIdentifier $name)
+    public function __construct(public Identifier|ImportedIdentifier|QualifiedName $name)
     {
+        if ($name instanceof QualifiedName) {
+            return;
+        }
+
         $local = $name instanceof ImportedIdentifier ? $name->local : $name;
 
         if (TypeKeyword::isBuiltInName($local->name)) {

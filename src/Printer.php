@@ -31,6 +31,7 @@ use Verse\Node\Type\IndexedAccessType;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
 use Verse\Node\Type\ParenthesizedType;
+use Verse\Node\Type\QualifiedName;
 use Verse\Node\Type\TypeOperator;
 use Verse\Node\Type\TypeQuery;
 use Verse\Node\Type\TypeReference;
@@ -149,8 +150,12 @@ final class Printer
         return implode('', array_map(fn(Modifier $modifier): string => $modifier->value.' ', $node->modifiers));
     }
 
-    private function name(Identifier|ImportedIdentifier $name, bool $typeOnly): string
+    private function name(Identifier|ImportedIdentifier|QualifiedName $name, bool $typeOnly): string
     {
+        if ($name instanceof QualifiedName) {
+            return "{$this->name($name->left, $typeOnly)}.{$name->right}";
+        }
+
         if ($name instanceof Identifier) {
             return $name->name;
         }

@@ -28,7 +28,9 @@ use Verse\Node\ObjectElement;
 use Verse\Node\ObjectElement\PropertyAssignment;
 use Verse\Node\Parameter;
 use Verse\Node\Statement;
+use Verse\Node\Statement\Block;
 use Verse\Node\Statement\ExpressionStatement;
+use Verse\Node\Statement\FunctionDeclaration;
 use Verse\Node\Statement\ReturnStatement;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableStatement;
@@ -66,13 +68,7 @@ final class Printer
 
     public function statement(Statement $statement): string
     {
-        return match (true) {
-            $statement instanceof ExpressionStatement => "{$this->printExpression($statement->expression)};",
-            $statement instanceof ReturnStatement => $this->returnStatement($statement),
-            $statement instanceof TypeAliasDeclaration => $this->typeAlias($statement),
-            $statement instanceof VariableStatement => $this->variable($statement),
-            default => throw new InvalidArgumentException('Cannot print '.$statement::class),
-        };
+        return $this->printStatement($statement);
     }
 
     public function type(Type $type): string
@@ -105,7 +101,9 @@ final class Printer
         $returnType = $function->returnType === null ? '' : ": {$this->printType($function->returnType, $depth)}";
 
         return $this->parameters($function->parameters, $depth).$returnType
-            ." => {$this->printExpression($function->body, $depth)}";
+            .' => '.($function->body instanceof Block
+                ? $this->block($function->body, $depth)
+                : $this->printExpression($function->body, $depth));
     }
 
     private function binary(BinaryExpression $binary, int $depth): string
@@ -114,6 +112,22 @@ final class Printer
         $right = $this->printExpression($binary->right, $depth);
 
         return "{$left} {$binary->operator->value} {$right}";
+    }
+
+    private function block(Block $block, int $depth): string
+    {
+        if ($block->statements === []) {
+            return '{}';
+        }
+
+        $indent = str_repeat(self::INDENT, $depth + 1);
+
+        $lines = array_map(
+            fn(Statement $statement): string => $indent.$this->printStatement($statement, $depth + 1)."\n",
+            $block->statements,
+        );
+
+        return "{\n".implode('', $lines).str_repeat(self::INDENT, $depth).'}';
     }
 
     private function call(CallExpression $call, int $depth): string
@@ -133,6 +147,15 @@ final class Printer
                 .': '.$this->printExpression($element->value, $depth),
             default => throw new InvalidArgumentException('Cannot print '.$element::class),
         };
+    }
+
+    private function functionDeclaration(FunctionDeclaration $declaration, int $depth): string
+    {
+        $returnType = $declaration->returnType === null ? '' : ": {$this->printType($declaration->returnType, $depth)}";
+
+        return $this->modifiers($declaration)."function {$declaration->name->name}"
+            .$this->parameters($declaration->parameters, $depth)
+            ."{$returnType} {$this->block($declaration->body, $depth)}";
     }
 
     /** @param non-empty-list<array{from: string, name: string, local: string, typeOnly: bool}> $bindings */
@@ -255,6 +278,19 @@ final class Printer
         };
     }
 
+    private function printStatement(Statement $statement, int $depth = 0): string
+    {
+        return match (true) {
+            $statement instanceof Block => $this->block($statement, $depth),
+            $statement instanceof ExpressionStatement => "{$this->printExpression($statement->expression, $depth)};",
+            $statement instanceof FunctionDeclaration => $this->functionDeclaration($statement, $depth),
+            $statement instanceof ReturnStatement => $this->returnStatement($statement, $depth),
+            $statement instanceof TypeAliasDeclaration => $this->typeAlias($statement, $depth),
+            $statement instanceof VariableStatement => $this->variable($statement, $depth),
+            default => throw new InvalidArgumentException('Cannot print '.$statement::class),
+        };
+    }
+
     private function printType(Type $type, int $depth = 0): string
     {
         return match (true) {
@@ -273,9 +309,9 @@ final class Printer
         };
     }
 
-    private function returnStatement(ReturnStatement $statement): string
+    private function returnStatement(ReturnStatement $statement, int $depth): string
     {
-        return $statement->expression === null ? 'return;' : "return {$this->printExpression($statement->expression)};";
+        return $statement->expression === null ? 'return;' : "return {$this->printExpression($statement->expression, $depth)};";
     }
 
     private function string(string $value): string
@@ -291,11 +327,11 @@ final class Printer
         return "'{$escaped}'";
     }
 
-    private function typeAlias(TypeAliasDeclaration $declaration): string
+    private function typeAlias(TypeAliasDeclaration $declaration, int $depth): string
     {
         $name = $this->printExpression($declaration->name);
 
-        return $this->modifiers($declaration)."type {$name} = {$this->printType($declaration->type)};";
+        return $this->modifiers($declaration)."type {$name} = {$this->printType($declaration->type, $depth)};";
     }
 
     private function typeElement(TypeElement $element, bool $quoteKeys, int $depth): string
@@ -350,10 +386,10 @@ final class Printer
         return implode(' | ', array_map(fn(Type $type): string => $this->printType($type, $depth), $union->types));
     }
 
-    private function variable(VariableStatement $statement): string
+    private function variable(VariableStatement $statement, int $depth): string
     {
-        $type = $statement->type === null ? '' : ": {$this->printType($statement->type)}";
-        $value = $statement->value === null ? '' : " = {$this->printExpression($statement->value)}";
+        $type = $statement->type === null ? '' : ": {$this->printType($statement->type, $depth)}";
+        $value = $statement->value === null ? '' : " = {$this->printExpression($statement->value, $depth)}";
 
         return $this->modifiers($statement)."{$statement->kind->value} {$this->printExpression($statement->name)}{$type}{$value};";
     }

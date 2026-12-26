@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Verse\TsExpression;
 use Verse\TsParameter;
+use Verse\TsStatement;
 use Verse\TsType;
 
 it('prints the parameters and the body', function () {
@@ -22,4 +23,10 @@ it('parenthesizes a body that would open a block', function () {
 
 it('is parenthesized when it is called', function () {
     expect(TsExpression::arrowFunction([], TsExpression::number(1))->call())->toPrint('(() => 1)()');
+});
+
+it('prints a block body', function () {
+    $function = TsExpression::arrowFunction([], TsStatement::block(TsStatement::return()));
+
+    expect($function)->toPrint("() => {\n    return;\n}");
 });

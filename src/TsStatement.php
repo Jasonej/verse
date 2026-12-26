@@ -6,7 +6,11 @@ namespace Verse;
 
 use Verse\Node\Expression;
 use Verse\Node\Expression\Identifier;
+use Verse\Node\Parameter;
+use Verse\Node\Statement;
+use Verse\Node\Statement\Block;
 use Verse\Node\Statement\ExpressionStatement;
+use Verse\Node\Statement\FunctionDeclaration;
 use Verse\Node\Statement\ReturnStatement;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableKind;
@@ -15,6 +19,11 @@ use Verse\Node\Type;
 
 final class TsStatement
 {
+    public static function block(Statement ...$statements): Block
+    {
+        return new Block(...$statements);
+    }
+
     public static function const(string $name, Expression $value): VariableStatement
     {
         return new VariableStatement(VariableKind::Const, new Identifier($name), $value);
@@ -23,6 +32,12 @@ final class TsStatement
     public static function expression(Expression $expression): ExpressionStatement
     {
         return new ExpressionStatement($expression);
+    }
+
+    /** @param list<Parameter> $parameters */
+    public static function function(string $name, array $parameters, Block $body): FunctionDeclaration
+    {
+        return new FunctionDeclaration(new Identifier($name), $parameters, $body);
     }
 
     public static function let(string $name, ?Expression $value = null): VariableStatement

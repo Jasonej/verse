@@ -23,6 +23,7 @@ use Verse\Node\Expression\TypeOfExpression;
 use Verse\Node\ObjectElement;
 use Verse\Node\ObjectElement\PropertyAssignment;
 use Verse\Node\Parameter;
+use Verse\Node\Statement\Block;
 
 final class TsExpression
 {
@@ -32,7 +33,7 @@ final class TsExpression
     }
 
     /** @param list<Parameter> $parameters */
-    public static function arrowFunction(array $parameters, Expression $body): ArrowFunction
+    public static function arrowFunction(array $parameters, Expression|Block $body): ArrowFunction
     {
         return new ArrowFunction($parameters, $body);
     }

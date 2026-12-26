@@ -9,9 +9,12 @@ use Verse\Node\Expression\Identifier;
 use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Type;
 
-final readonly class TypeReference implements Type
+final class TypeReference implements Type
 {
-    public function __construct(public Identifier|ImportedIdentifier|QualifiedName $name)
+    /** @var list<Type> */
+    public private(set) array $typeArguments = [];
+
+    public function __construct(public readonly Identifier|ImportedIdentifier|QualifiedName $name)
     {
         if ($name instanceof QualifiedName) {
             return;
@@ -27,5 +30,10 @@ final readonly class TypeReference implements Type
     public function precedence(): TypePrecedence
     {
         return TypePrecedence::Primary;
+    }
+
+    public function withTypeArguments(Type ...$typeArguments): self
+    {
+        return clone ($this, ['typeArguments' => array_values($typeArguments)]);
     }
 }

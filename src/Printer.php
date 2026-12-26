@@ -71,7 +71,7 @@ final class Printer
             $type instanceof ParenthesizedType => "({$this->type($type->type)})",
             $type instanceof TypeOperator => "{$type->operator->value} {$this->type($type->type)}",
             $type instanceof TypeQuery => "typeof {$this->name($type->name, typeOnly: true)}",
-            $type instanceof TypeReference => $this->name($type->name, typeOnly: true),
+            $type instanceof TypeReference => $this->typeReference($type),
             $type instanceof UnionType => $this->union($type),
             default => throw new InvalidArgumentException('Cannot print '.$type::class),
         };
@@ -235,6 +235,17 @@ final class Printer
         $name = $this->printExpression($declaration->name);
 
         return $this->modifiers($declaration)."type {$name} = {$this->type($declaration->type)};";
+    }
+
+    private function typeReference(TypeReference $reference): string
+    {
+        $name = $this->name($reference->name, typeOnly: true);
+
+        if ($reference->typeArguments === []) {
+            return $name;
+        }
+
+        return "{$name}<".implode(', ', array_map($this->type(...), $reference->typeArguments)).'>';
     }
 
     private function union(UnionType $union): string

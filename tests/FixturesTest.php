@@ -8,4 +8,4 @@ it('builds the expected file', function (string $name) {
     $file = require "{$fixtures}/build/{$name}.php";
 
     expect($file->print())->toBe(file_get_contents("{$fixtures}/expected/{$name}.ts"));
-})->with(['annotations', 'enums', 'expressions', 'imports', 'literals', 'types']);
+})->with(['annotations', 'enums', 'expressions', 'imports', 'literals', 'schemas', 'types']);

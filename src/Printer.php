@@ -25,11 +25,13 @@ use Verse\Node\Modifiable;
 use Verse\Node\Modifier;
 use Verse\Node\ObjectElement;
 use Verse\Node\ObjectElement\PropertyAssignment;
+use Verse\Node\Parameter;
 use Verse\Node\Statement;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableStatement;
 use Verse\Node\Type;
 use Verse\Node\Type\ArrayType;
+use Verse\Node\Type\FunctionType;
 use Verse\Node\Type\IndexedAccessType;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
@@ -196,6 +198,22 @@ final class Printer
         return "{\n".implode('', $lines).str_repeat(self::INDENT, $depth).'}';
     }
 
+    /** @param list<Parameter> $parameters */
+    private function parameters(array $parameters, int $depth): string
+    {
+        $printed = array_map(
+            function (Parameter $parameter) use ($depth): string {
+                $optional = $parameter->optional ? '?' : '';
+                $type = $parameter->type === null ? '' : ": {$this->printType($parameter->type, $depth)}";
+
+                return $parameter->name->name.$optional.$type;
+            },
+            $parameters,
+        );
+
+        return '('.implode(', ', $printed).')';
+    }
+
     private function prefixUnary(PrefixUnaryExpression $expression, int $depth): string
     {
         return $expression->operator->value.$this->printExpression($expression->operand, $depth);
@@ -227,6 +245,7 @@ final class Printer
     {
         return match (true) {
             $type instanceof ArrayType => "{$this->printType($type->elementType, $depth)}[]",
+            $type instanceof FunctionType => "{$this->parameters($type->parameters, $depth)} => {$this->printType($type->returnType, $depth)}",
             $type instanceof IndexedAccessType => "{$this->printType($type->objectType, $depth)}[{$this->printType($type->indexType, $depth)}]",
             $type instanceof KeywordType => $type->keyword->value,
             $type instanceof LiteralType => $this->printExpression($type->literal),

@@ -1,6 +1,9 @@
 type LocalArray = string[];
 export type ExportedArray = ('draft' | 'published')[];
 
+type LocalFunction = () => void;
+export type ExportedFunction = (id: number) => string;
+
 type LocalIndexedAccess = LocalKeyword['length'];
 export type ExportedIndexedAccess = (typeof exportedValue)['length'];
 

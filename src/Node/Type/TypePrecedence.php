@@ -7,6 +7,7 @@ namespace Verse\Node\Type;
 /** How tightly a type binds, loosest first. */
 enum TypePrecedence
 {
+    case Function;
     case Union;
     case TypeOperator;
     case Postfix;

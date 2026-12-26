@@ -18,7 +18,10 @@ final readonly class UnionType implements Type
             throw new InvalidArgumentException('A union needs at least one type.');
         }
 
-        $this->types = array_values($types);
+        $this->types = array_map(
+            fn(Type $type): Type => ParenthesizedType::whenLooserThan($type, TypePrecedence::Union),
+            array_values($types),
+        );
     }
 
     public function precedence(): TypePrecedence

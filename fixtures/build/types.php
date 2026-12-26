@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Verse\File;
 use Verse\TsExpression;
+use Verse\TsParameter;
 use Verse\TsStatement;
 use Verse\TsType;
 
@@ -14,6 +15,13 @@ return new File()
             TsType::literal('draft'),
             TsType::literal('published'),
         )))->export(),
+    )
+    ->add(
+        TsStatement::type('LocalFunction', TsType::function([], TsType::void())),
+        TsStatement::type('ExportedFunction', TsType::function(
+            [TsParameter::named('id', TsType::number())],
+            TsType::string(),
+        ))->export(),
     )
     ->add(
         TsStatement::type('LocalIndexedAccess', TsType::indexedAccess(

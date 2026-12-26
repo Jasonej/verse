@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Verse;
 
 use Verse\Node\Expression\ImportedIdentifier;
+use Verse\Node\Parameter;
 use Verse\Node\Type;
 use Verse\Node\Type\ArrayType;
+use Verse\Node\Type\FunctionType;
 use Verse\Node\Type\IndexedAccessType;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
@@ -41,6 +43,12 @@ final class TsType
     public static function boolean(): KeywordType
     {
         return new KeywordType(TypeKeyword::Boolean);
+    }
+
+    /** @param list<Parameter> $parameters */
+    public static function function(array $parameters, Type $returnType): FunctionType
+    {
+        return new FunctionType($parameters, $returnType);
     }
 
     public static function indexedAccess(Type $objectType, Type $indexType): IndexedAccessType

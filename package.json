@@ -1,0 +1,10 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "typecheck": "tsc --project fixtures"
+    },
+    "devDependencies": {
+        "typescript": "^7.1.2"
+    }
+}

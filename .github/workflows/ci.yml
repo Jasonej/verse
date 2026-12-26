@@ -24,6 +24,11 @@ jobs:
                   coverage: none
                   tools: composer:v2
 
+            - name: Setup Node
+              uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+
             - name: Install Composer dependencies
               uses: ramsey/composer-install@v4
 
@@ -37,3 +42,9 @@ jobs:
 
             - name: Pest (tests)
               run: composer test
+
+            - name: Install npm dependencies
+              run: npm install --no-package-lock
+
+            - name: tsc (the expected output type checks)
+              run: npm run typecheck

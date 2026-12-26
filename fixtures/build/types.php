@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Verse\File;
+use Verse\TsExpression;
 use Verse\TsStatement;
 use Verse\TsType;
 
@@ -20,7 +21,9 @@ return new File()
         TsStatement::type('ExportedReference', TsType::reference('ExportedKeyword'))->export(),
     )
     ->add(
+        TsStatement::const('localValue', TsExpression::string('draft')),
         TsStatement::type('LocalTypeof', TsType::typeof('localValue')),
+        TsStatement::const('exportedValue', TsExpression::string('published'))->export(),
         TsStatement::type('ExportedTypeof', TsType::typeof('exportedValue'))->export(),
     )
     ->add(

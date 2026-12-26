@@ -7,7 +7,9 @@ export type ExportedLiteral = -1;
 type LocalReference = LocalKeyword;
 export type ExportedReference = ExportedKeyword;
 
+const localValue = 'draft';
 type LocalTypeof = typeof localValue;
+export const exportedValue = 'published';
 export type ExportedTypeof = typeof exportedValue;
 
 type LocalUnion = string | null;

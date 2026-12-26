@@ -7,6 +7,8 @@ namespace Verse;
 use InvalidArgumentException;
 use Verse\Node\Declaration;
 use Verse\Node\Statement;
+use Verse\Node\Statement\Block;
+use Verse\Node\Statement\IfStatement;
 use Verse\Node\Statement\ReturnStatement;
 
 final class File
@@ -17,7 +19,7 @@ final class File
     public function add(Statement ...$statements): self
     {
         foreach ($statements as $statement) {
-            if ($statement instanceof ReturnStatement) {
+            if ($this->returns($statement)) {
                 throw new InvalidArgumentException('A file cannot return. `return` belongs inside a function.');
             }
         }
@@ -58,5 +60,19 @@ final class File
                 throw new InvalidArgumentException("'{$statement->name->name}' is both imported and declared. Rename the import with `as:`.");
             }
         }
+    }
+
+    /** Whether a `return` is reached without passing into a function. */
+    private function returns(?Statement $statement): bool
+    {
+        return match (true) {
+            $statement instanceof Block => array_any(
+                $statement->statements,
+                fn(Statement $nested): bool => $this->returns($nested),
+            ),
+            $statement instanceof IfStatement => $this->returns($statement->thenStatement)
+                || $this->returns($statement->elseStatement),
+            default => $statement instanceof ReturnStatement,
+        };
     }
 }

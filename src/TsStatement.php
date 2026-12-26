@@ -11,6 +11,7 @@ use Verse\Node\Statement;
 use Verse\Node\Statement\Block;
 use Verse\Node\Statement\ExpressionStatement;
 use Verse\Node\Statement\FunctionDeclaration;
+use Verse\Node\Statement\IfStatement;
 use Verse\Node\Statement\ReturnStatement;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableKind;
@@ -38,6 +39,11 @@ final class TsStatement
     public static function function(string $name, array $parameters, Block $body): FunctionDeclaration
     {
         return new FunctionDeclaration(new Identifier($name), $parameters, $body);
+    }
+
+    public static function if(Expression $expression, Block $then, Block|IfStatement|null $else = null): IfStatement
+    {
+        return new IfStatement($expression, $then, $else);
     }
 
     public static function let(string $name, ?Expression $value = null): VariableStatement

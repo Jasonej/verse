@@ -33,3 +33,9 @@ it('adds nothing for an empty group', function () {
 it('rejects a `return` outside a function', function () {
     new File()->add(TsStatement::return());
 })->throws(InvalidArgumentException::class);
+
+it('rejects a `return` inside a top-level `if`', function () {
+    $return = TsStatement::block(TsStatement::return());
+
+    new File()->add(TsStatement::if(TsExpression::boolean(true), TsStatement::block(), $return));
+})->throws(InvalidArgumentException::class);

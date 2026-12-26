@@ -31,6 +31,7 @@ use Verse\Node\Statement;
 use Verse\Node\Statement\Block;
 use Verse\Node\Statement\ExpressionStatement;
 use Verse\Node\Statement\FunctionDeclaration;
+use Verse\Node\Statement\IfStatement;
 use Verse\Node\Statement\ReturnStatement;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableStatement;
@@ -156,6 +157,18 @@ final class Printer
         return $this->modifiers($declaration)."function {$declaration->name->name}"
             .$this->parameters($declaration->parameters, $depth)
             ."{$returnType} {$this->block($declaration->body, $depth)}";
+    }
+
+    private function ifStatement(IfStatement $statement, int $depth): string
+    {
+        $printed = "if ({$this->printExpression($statement->expression, $depth)}) "
+            .$this->block($statement->thenStatement, $depth);
+
+        return match (true) {
+            $statement->elseStatement === null => $printed,
+            $statement->elseStatement instanceof Block => "{$printed} else {$this->block($statement->elseStatement, $depth)}",
+            default => "{$printed} else {$this->ifStatement($statement->elseStatement, $depth)}",
+        };
     }
 
     /** @param non-empty-list<array{from: string, name: string, local: string, typeOnly: bool}> $bindings */
@@ -284,6 +297,7 @@ final class Printer
             $statement instanceof Block => $this->block($statement, $depth),
             $statement instanceof ExpressionStatement => "{$this->printExpression($statement->expression, $depth)};",
             $statement instanceof FunctionDeclaration => $this->functionDeclaration($statement, $depth),
+            $statement instanceof IfStatement => $this->ifStatement($statement, $depth),
             $statement instanceof ReturnStatement => $this->returnStatement($statement, $depth),
             $statement instanceof TypeAliasDeclaration => $this->typeAlias($statement, $depth),
             $statement instanceof VariableStatement => $this->variable($statement, $depth),

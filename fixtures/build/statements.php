@@ -19,4 +19,11 @@ return new File()
         TsStatement::function('exportedFunction', [TsParameter::named('value', TsType::number())], TsStatement::block(
             TsStatement::return(TsExpression::identifier('value')),
         ))->annotate(TsType::number())->export(),
+    )
+    ->add(
+        TsStatement::if(TsExpression::identifier('console'), TsStatement::block(
+            TsStatement::expression(
+                TsExpression::identifier('console')->propertyAccess('log')->call(TsExpression::string('published')),
+            ),
+        )),
     );

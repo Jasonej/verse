@@ -12,11 +12,13 @@ use Verse\Node\Statement\Block;
 use Verse\Node\Statement\ExpressionStatement;
 use Verse\Node\Statement\FunctionDeclaration;
 use Verse\Node\Statement\IfStatement;
+use Verse\Node\Statement\InterfaceDeclaration;
 use Verse\Node\Statement\ReturnStatement;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableKind;
 use Verse\Node\Statement\VariableStatement;
 use Verse\Node\Type;
+use Verse\Node\TypeElement;
 
 final class TsStatement
 {
@@ -44,6 +46,11 @@ final class TsStatement
     public static function if(Expression $expression, Block $then, Block|IfStatement|null $else = null): IfStatement
     {
         return new IfStatement($expression, $then, $else);
+    }
+
+    public static function interface(string $name, TypeElement ...$members): InterfaceDeclaration
+    {
+        return new InterfaceDeclaration(new Identifier($name), ...$members);
     }
 
     public static function let(string $name, ?Expression $value = null): VariableStatement

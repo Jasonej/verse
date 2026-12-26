@@ -32,6 +32,7 @@ use Verse\Node\Statement\Block;
 use Verse\Node\Statement\ExpressionStatement;
 use Verse\Node\Statement\FunctionDeclaration;
 use Verse\Node\Statement\IfStatement;
+use Verse\Node\Statement\InterfaceDeclaration;
 use Verse\Node\Statement\ReturnStatement;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableStatement;
@@ -191,6 +192,18 @@ final class Printer
         return "{$keyword} { ".implode(', ', $specifiers)." } from {$this->string($bindings[0]['from'])};\n";
     }
 
+    private function interface(InterfaceDeclaration $declaration, int $depth): string
+    {
+        $heritage = array_map(
+            fn(TypeReference $type): string => $this->typeReference($type, $depth),
+            $declaration->heritage,
+        );
+        $extends = $heritage === [] ? '' : ' extends '.implode(', ', $heritage);
+
+        return $this->modifiers($declaration)
+            ."interface {$declaration->name->name}{$extends} {$this->members($declaration->members, $depth)}";
+    }
+
     private function key(string $name, bool $quoted): string
     {
         if ($name === '__proto__') {
@@ -198,6 +211,29 @@ final class Printer
         }
 
         return $quoted ? $this->string($name) : $name;
+    }
+
+    /** @param list<TypeElement> $members */
+    private function members(array $members, int $depth): string
+    {
+        if ($members === []) {
+            return '{}';
+        }
+
+        $quoteKeys = array_any(
+            $members,
+            fn(TypeElement $member): bool => $member instanceof PropertySignature
+                && !Identifier::isIdentifierName($member->name),
+        );
+
+        $indent = str_repeat(self::INDENT, $depth + 1);
+
+        $lines = array_map(
+            fn(TypeElement $member): string => $indent.$this->typeElement($member, $quoteKeys, $depth + 1).";\n",
+            $members,
+        );
+
+        return "{\n".implode('', $lines).str_repeat(self::INDENT, $depth).'}';
     }
 
     private function modifiers(Modifiable $node): string
@@ -298,6 +334,7 @@ final class Printer
             $statement instanceof ExpressionStatement => "{$this->printExpression($statement->expression, $depth)};",
             $statement instanceof FunctionDeclaration => $this->functionDeclaration($statement, $depth),
             $statement instanceof IfStatement => $this->ifStatement($statement, $depth),
+            $statement instanceof InterfaceDeclaration => $this->interface($statement, $depth),
             $statement instanceof ReturnStatement => $this->returnStatement($statement, $depth),
             $statement instanceof TypeAliasDeclaration => $this->typeAlias($statement, $depth),
             $statement instanceof VariableStatement => $this->variable($statement, $depth),
@@ -359,24 +396,7 @@ final class Printer
 
     private function typeLiteral(TypeLiteral $literal, int $depth): string
     {
-        if ($literal->members === []) {
-            return '{}';
-        }
-
-        $quoteKeys = array_any(
-            $literal->members,
-            fn(TypeElement $member): bool => $member instanceof PropertySignature
-                && !Identifier::isIdentifierName($member->name),
-        );
-
-        $indent = str_repeat(self::INDENT, $depth + 1);
-
-        $lines = array_map(
-            fn(TypeElement $member): string => $indent.$this->typeElement($member, $quoteKeys, $depth + 1).";\n",
-            $literal->members,
-        );
-
-        return "{\n".implode('', $lines).str_repeat(self::INDENT, $depth).'}';
+        return $this->members($literal->members, $depth);
     }
 
     private function typeReference(TypeReference $reference, int $depth): string

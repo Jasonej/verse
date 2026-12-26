@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Verse\Node\Type;
 
-use InvalidArgumentException;
 use Verse\Node\Type;
 use Verse\Node\TypeElement;
 use Verse\Node\TypeElement\PropertySignature;
@@ -18,28 +17,11 @@ final readonly class TypeLiteral implements Type
     {
         $this->members = array_values($members);
 
-        $this->assertUniqueNames();
+        PropertySignature::assertUniqueNames($this->members);
     }
 
     public function precedence(): TypePrecedence
     {
         return TypePrecedence::Primary;
-    }
-
-    private function assertUniqueNames(): void
-    {
-        $names = [];
-
-        foreach ($this->members as $member) {
-            if (!$member instanceof PropertySignature) {
-                continue;
-            }
-
-            if (in_array($member->name, $names, true)) {
-                throw new InvalidArgumentException("An object type cannot have two '{$member->name}' properties.");
-            }
-
-            $names[] = $member->name;
-        }
     }
 }

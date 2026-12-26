@@ -9,6 +9,13 @@ use Verse\TsType;
 
 return new File()
     ->add(
+        TsStatement::type('LocalArray', TsType::array(TsType::string())),
+        TsStatement::type('ExportedArray', TsType::array(TsType::union(
+            TsType::literal('draft'),
+            TsType::literal('published'),
+        )))->export(),
+    )
+    ->add(
         TsStatement::type('LocalIndexedAccess', TsType::indexedAccess(
             TsType::reference('LocalKeyword'),
             TsType::literal('length'),

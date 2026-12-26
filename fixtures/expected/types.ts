@@ -1,3 +1,6 @@
+type LocalArray = string[];
+export type ExportedArray = ('draft' | 'published')[];
+
 type LocalIndexedAccess = LocalKeyword['length'];
 export type ExportedIndexedAccess = (typeof exportedValue)['length'];
 

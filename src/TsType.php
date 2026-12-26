@@ -6,6 +6,7 @@ namespace Verse;
 
 use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Type;
+use Verse\Node\Type\ArrayType;
 use Verse\Node\Type\IndexedAccessType;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
@@ -22,6 +23,11 @@ final class TsType
     public static function any(): KeywordType
     {
         return new KeywordType(TypeKeyword::Any);
+    }
+
+    public static function array(Type $elementType): ArrayType
+    {
+        return new ArrayType($elementType);
     }
 
     public static function bigint(): KeywordType

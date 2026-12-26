@@ -27,6 +27,7 @@ use Verse\Node\Statement;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableStatement;
 use Verse\Node\Type;
+use Verse\Node\Type\ArrayType;
 use Verse\Node\Type\IndexedAccessType;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
@@ -65,6 +66,7 @@ final class Printer
     public function type(Type $type): string
     {
         return match (true) {
+            $type instanceof ArrayType => "{$this->type($type->elementType)}[]",
             $type instanceof IndexedAccessType => "{$this->type($type->objectType)}[{$this->type($type->indexType)}]",
             $type instanceof KeywordType => $type->keyword->value,
             $type instanceof LiteralType => $this->printExpression($type->literal),

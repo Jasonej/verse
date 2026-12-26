@@ -6,9 +6,18 @@ use Verse\File;
 use Verse\Node\Expression\BinaryOperator;
 use Verse\Node\Expression\PrefixOperator;
 use Verse\TsExpression;
+use Verse\TsParameter;
 use Verse\TsStatement;
+use Verse\TsType;
 
 return new File()
+    ->add(
+        TsStatement::const('localArrow', TsExpression::arrowFunction([], TsExpression::object())),
+        TsStatement::const('exportedArrow', TsExpression::arrowFunction(
+            [TsParameter::named('value', TsType::number())],
+            TsExpression::binary(TsExpression::identifier('value'), BinaryOperator::Plus, TsExpression::number(1)),
+        ))->export(),
+    )
     ->add(
         TsStatement::const('localAsConst', TsExpression::asConst(TsExpression::array(TsExpression::string('draft')))),
         TsStatement::const('exportedAsConst', TsExpression::asConst(TsExpression::object(

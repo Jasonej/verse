@@ -1,3 +1,6 @@
+const localArrow = () => ({});
+export const exportedArrow = (value: number) => value + 1;
+
 const localAsConst = ['draft'] as const;
 export const exportedAsConst = {
     Draft: 'draft',

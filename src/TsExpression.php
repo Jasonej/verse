@@ -6,6 +6,7 @@ namespace Verse;
 
 use Verse\Node\Expression;
 use Verse\Node\Expression\ArrayLiteral;
+use Verse\Node\Expression\ArrowFunction;
 use Verse\Node\Expression\BinaryExpression;
 use Verse\Node\Expression\BinaryOperator;
 use Verse\Node\Expression\BooleanLiteral;
@@ -21,12 +22,19 @@ use Verse\Node\Expression\StringLiteral;
 use Verse\Node\Expression\TypeOfExpression;
 use Verse\Node\ObjectElement;
 use Verse\Node\ObjectElement\PropertyAssignment;
+use Verse\Node\Parameter;
 
 final class TsExpression
 {
     public static function array(Expression ...$elements): ArrayLiteral
     {
         return new ArrayLiteral(...$elements);
+    }
+
+    /** @param list<Parameter> $parameters */
+    public static function arrowFunction(array $parameters, Expression $body): ArrowFunction
+    {
+        return new ArrowFunction($parameters, $body);
     }
 
     public static function asConst(Expression $expression): ConstAssertion

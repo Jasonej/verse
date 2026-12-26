@@ -7,6 +7,7 @@ namespace Verse;
 use InvalidArgumentException;
 use Verse\Node\Expression;
 use Verse\Node\Expression\ArrayLiteral;
+use Verse\Node\Expression\ArrowFunction;
 use Verse\Node\Expression\BinaryExpression;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\CallExpression;
@@ -93,6 +94,14 @@ final class Printer
         $lines = array_map(fn(string $element): string => "{$indent}{$element},\n", $elements);
 
         return "[\n".implode('', $lines).str_repeat(self::INDENT, $depth).']';
+    }
+
+    private function arrowFunction(ArrowFunction $function, int $depth): string
+    {
+        $returnType = $function->returnType === null ? '' : ": {$this->printType($function->returnType, $depth)}";
+
+        return $this->parameters($function->parameters, $depth).$returnType
+            ." => {$this->printExpression($function->body, $depth)}";
     }
 
     private function binary(BinaryExpression $binary, int $depth): string
@@ -223,6 +232,7 @@ final class Printer
     {
         return match (true) {
             $expression instanceof ArrayLiteral => $this->array($expression, $depth),
+            $expression instanceof ArrowFunction => $this->arrowFunction($expression, $depth),
             $expression instanceof BinaryExpression => $this->binary($expression, $depth),
             $expression instanceof BooleanLiteral => $expression->value ? 'true' : 'false',
             $expression instanceof CallExpression => $this->call($expression, $depth),

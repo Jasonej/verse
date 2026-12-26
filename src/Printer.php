@@ -28,6 +28,8 @@ use Verse\Node\ObjectElement;
 use Verse\Node\ObjectElement\PropertyAssignment;
 use Verse\Node\Parameter;
 use Verse\Node\Statement;
+use Verse\Node\Statement\ExpressionStatement;
+use Verse\Node\Statement\ReturnStatement;
 use Verse\Node\Statement\TypeAliasDeclaration;
 use Verse\Node\Statement\VariableStatement;
 use Verse\Node\Type;
@@ -65,6 +67,8 @@ final class Printer
     public function statement(Statement $statement): string
     {
         return match (true) {
+            $statement instanceof ExpressionStatement => "{$this->printExpression($statement->expression)};",
+            $statement instanceof ReturnStatement => $this->returnStatement($statement),
             $statement instanceof TypeAliasDeclaration => $this->typeAlias($statement),
             $statement instanceof VariableStatement => $this->variable($statement),
             default => throw new InvalidArgumentException('Cannot print '.$statement::class),
@@ -267,6 +271,11 @@ final class Printer
             $type instanceof UnionType => $this->union($type, $depth),
             default => throw new InvalidArgumentException('Cannot print '.$type::class),
         };
+    }
+
+    private function returnStatement(ReturnStatement $statement): string
+    {
+        return $statement->expression === null ? 'return;' : "return {$this->printExpression($statement->expression)};";
     }
 
     private function string(string $value): string

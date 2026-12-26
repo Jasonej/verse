@@ -22,4 +22,20 @@ final readonly class ParenthesizedExpression implements Expression
     {
         return $expression->precedence()->isLooserThan($minimum) ? new self($expression) : $expression;
     }
+
+    public static function whenStartingWithObject(Expression $expression): Expression
+    {
+        return self::startsWithObject($expression) ? new self($expression) : $expression;
+    }
+
+    private static function startsWithObject(Expression $expression): bool
+    {
+        return match (true) {
+            $expression instanceof BinaryExpression => self::startsWithObject($expression->left),
+            $expression instanceof CallExpression,
+            $expression instanceof ConstAssertion,
+            $expression instanceof PropertyAccessExpression => self::startsWithObject($expression->expression),
+            default => $expression instanceof ObjectLiteral,
+        };
+    }
 }

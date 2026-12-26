@@ -29,3 +29,7 @@ it('adds nothing for an empty group', function () {
 
     expect($output)->toBe("const first = 'a';\n\nconst second = 'a';\n");
 });
+
+it('rejects a `return` outside a function', function () {
+    new File()->add(TsStatement::return());
+})->throws(InvalidArgumentException::class);

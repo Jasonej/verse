@@ -25,7 +25,7 @@ final class ArrowFunction implements Expression
         Parameter::assertValidList($parameters);
 
         // A `{` straight after the arrow opens a function body, not an object.
-        $this->body = self::startsWithObject($body) ? new ParenthesizedExpression($body) : $body;
+        $this->body = ParenthesizedExpression::whenStartingWithObject($body);
     }
 
     public function annotate(Type $returnType): self
@@ -36,16 +36,5 @@ final class ArrowFunction implements Expression
     public function precedence(): OperatorPrecedence
     {
         return OperatorPrecedence::Assignment;
-    }
-
-    private static function startsWithObject(Expression $expression): bool
-    {
-        return match (true) {
-            $expression instanceof BinaryExpression => self::startsWithObject($expression->left),
-            $expression instanceof CallExpression,
-            $expression instanceof ConstAssertion,
-            $expression instanceof PropertyAccessExpression => self::startsWithObject($expression->expression),
-            default => $expression instanceof ObjectLiteral,
-        };
     }
 }

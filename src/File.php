@@ -7,6 +7,7 @@ namespace Verse;
 use InvalidArgumentException;
 use Verse\Node\Declaration;
 use Verse\Node\Statement;
+use Verse\Node\Statement\ReturnStatement;
 
 final class File
 {
@@ -15,6 +16,12 @@ final class File
 
     public function add(Statement ...$statements): self
     {
+        foreach ($statements as $statement) {
+            if ($statement instanceof ReturnStatement) {
+                throw new InvalidArgumentException('A file cannot return. `return` belongs inside a function.');
+            }
+        }
+
         if ($statements !== []) {
             $this->groups[] = array_values($statements);
         }

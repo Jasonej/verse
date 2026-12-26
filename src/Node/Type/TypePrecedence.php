@@ -9,6 +9,7 @@ enum TypePrecedence
 {
     case Union;
     case TypeOperator;
+    case Postfix;
     case Primary;
 
     public function isLooserThan(self $other): bool

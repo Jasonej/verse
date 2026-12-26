@@ -1,3 +1,6 @@
+type LocalIndexedAccess = LocalKeyword['length'];
+export type ExportedIndexedAccess = (typeof exportedValue)['length'];
+
 type LocalKeyof = keyof LocalKeyword;
 export type ExportedKeyof = keyof (LocalKeyword | ExportedKeyword);
 

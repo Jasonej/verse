@@ -6,6 +6,7 @@ namespace Verse;
 
 use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Type;
+use Verse\Node\Type\IndexedAccessType;
 use Verse\Node\Type\KeywordType;
 use Verse\Node\Type\LiteralType;
 use Verse\Node\Type\TypeKeyword;
@@ -30,6 +31,11 @@ final class TsType
     public static function boolean(): KeywordType
     {
         return new KeywordType(TypeKeyword::Boolean);
+    }
+
+    public static function indexedAccess(Type $objectType, Type $indexType): IndexedAccessType
+    {
+        return new IndexedAccessType($objectType, $indexType);
     }
 
     public static function keyof(Type $type): TypeOperator

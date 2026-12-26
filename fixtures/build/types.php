@@ -9,6 +9,16 @@ use Verse\TsType;
 
 return new File()
     ->add(
+        TsStatement::type('LocalIndexedAccess', TsType::indexedAccess(
+            TsType::reference('LocalKeyword'),
+            TsType::literal('length'),
+        )),
+        TsStatement::type('ExportedIndexedAccess', TsType::indexedAccess(
+            TsType::typeof('exportedValue'),
+            TsType::literal('length'),
+        ))->export(),
+    )
+    ->add(
         TsStatement::type('LocalKeyof', TsType::keyof(TsType::reference('LocalKeyword'))),
         TsStatement::type('ExportedKeyof', TsType::keyof(TsType::union(
             TsType::reference('LocalKeyword'),

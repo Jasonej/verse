@@ -9,6 +9,7 @@ use Verse\Node\Expression;
 use Verse\Node\Expression\ArrayLiteral;
 use Verse\Node\Expression\BooleanLiteral;
 use Verse\Node\Expression\CallExpression;
+use Verse\Node\Expression\ConstAssertion;
 use Verse\Node\Expression\Identifier;
 use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Expression\NullLiteral;
@@ -191,6 +192,7 @@ final class Printer
             $expression instanceof ArrayLiteral => $this->array($expression, $depth),
             $expression instanceof BooleanLiteral => $expression->value ? 'true' : 'false',
             $expression instanceof CallExpression => $this->call($expression, $depth),
+            $expression instanceof ConstAssertion => "{$this->printExpression($expression->expression, $depth)} as const",
             $expression instanceof Identifier => $expression->name,
             $expression instanceof ImportedIdentifier => $this->name($expression, typeOnly: false),
             $expression instanceof NullLiteral => 'null',

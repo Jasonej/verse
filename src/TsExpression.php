@@ -7,6 +7,7 @@ namespace Verse;
 use Verse\Node\Expression;
 use Verse\Node\Expression\ArrayLiteral;
 use Verse\Node\Expression\BooleanLiteral;
+use Verse\Node\Expression\ConstAssertion;
 use Verse\Node\Expression\Identifier;
 use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Expression\NullLiteral;
@@ -23,6 +24,11 @@ final class TsExpression
     public static function array(Expression ...$elements): ArrayLiteral
     {
         return new ArrayLiteral(...$elements);
+    }
+
+    public static function asConst(Expression $expression): ConstAssertion
+    {
+        return new ConstAssertion($expression);
     }
 
     public static function boolean(bool $value): BooleanLiteral

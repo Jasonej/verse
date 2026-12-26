@@ -1,3 +1,8 @@
+const localAsConst = ['draft'] as const;
+export const exportedAsConst = {
+    Draft: 'draft',
+} as const;
+
 const localCall = String(1);
 export const exportedCall = Object.keys({
     draft: 'Draft',

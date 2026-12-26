@@ -16,6 +16,7 @@ use Verse\Node\Expression\ObjectLiteral;
 use Verse\Node\Expression\PrefixOperator;
 use Verse\Node\Expression\PrefixUnaryExpression;
 use Verse\Node\Expression\StringLiteral;
+use Verse\Node\Expression\TypeOfExpression;
 use Verse\Node\ObjectElement;
 use Verse\Node\ObjectElement\PropertyAssignment;
 
@@ -62,6 +63,11 @@ final class TsExpression
         return new ObjectLiteral(...$elements);
     }
 
+    public static function prefixUnary(PrefixOperator $operator, Expression $operand): PrefixUnaryExpression
+    {
+        return new PrefixUnaryExpression($operator, $operand);
+    }
+
     public static function property(string $name, Expression $value): PropertyAssignment
     {
         return new PropertyAssignment($name, $value);
@@ -70,6 +76,11 @@ final class TsExpression
     public static function string(string $value): StringLiteral
     {
         return new StringLiteral($value);
+    }
+
+    public static function typeof(Expression $expression): TypeOfExpression
+    {
+        return new TypeOfExpression($expression);
     }
 
     public static function undefined(): Identifier

@@ -10,3 +10,6 @@ export const exportedCall = Object.keys({
 
 const localPropertyAccess = 'draft'.length;
 export const exportedPropertyAccess = [].length;
+
+const localUnary = !true;
+export const exportedUnary = typeof 'draft';

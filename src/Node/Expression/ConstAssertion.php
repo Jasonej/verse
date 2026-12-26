@@ -36,6 +36,10 @@ final readonly class ConstAssertion implements Expression
             || $expression instanceof ObjectLiteral
             || $expression instanceof PropertyAccessExpression
             || $expression instanceof StringLiteral
-            || ($expression instanceof PrefixUnaryExpression && $expression->operand instanceof NumericLiteral);
+            || (
+                $expression instanceof PrefixUnaryExpression
+                && $expression->operator === PrefixOperator::Minus
+                && $expression->operand instanceof NumericLiteral
+            );
     }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Verse\File;
+use Verse\Node\Expression\PrefixOperator;
 use Verse\TsExpression;
 use Verse\TsStatement;
 
@@ -22,4 +23,8 @@ return new File()
     ->add(
         TsStatement::const('localPropertyAccess', TsExpression::string('draft')->propertyAccess('length')),
         TsStatement::const('exportedPropertyAccess', TsExpression::array()->propertyAccess('length'))->export(),
+    )
+    ->add(
+        TsStatement::const('localUnary', TsExpression::prefixUnary(PrefixOperator::Exclamation, TsExpression::boolean(true))),
+        TsStatement::const('exportedUnary', TsExpression::typeof(TsExpression::string('draft')))->export(),
     );

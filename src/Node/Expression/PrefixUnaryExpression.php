@@ -17,8 +17,12 @@ final readonly class PrefixUnaryExpression implements Expression
         public PrefixOperator $operator,
         Expression $operand,
     ) {
-        // A minus on a minus would otherwise print as `--`, which decrements.
-        $this->operand = $operand instanceof self
+        // `- -x` without parentheses is `--x`, which decrements, and likewise for `+`.
+        $joins = $operand instanceof self
+            && $operand->operator === $operator
+            && in_array($operator, [PrefixOperator::Minus, PrefixOperator::Plus], true);
+
+        $this->operand = $joins
             ? new ParenthesizedExpression($operand)
             : ParenthesizedExpression::whenLooserThan($operand, OperatorPrecedence::Unary);
     }

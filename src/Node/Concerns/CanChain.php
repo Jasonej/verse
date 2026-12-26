@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Verse\Node\Concerns;
 
 use Verse\Node\Expression;
+use Verse\Node\Expression\CallExpression;
 use Verse\Node\Expression\PropertyAccessExpression;
 
 /**
@@ -14,6 +15,11 @@ use Verse\Node\Expression\PropertyAccessExpression;
  */
 trait CanChain
 {
+    public function call(Expression ...$arguments): CallExpression
+    {
+        return new CallExpression($this, ...$arguments);
+    }
+
     public function propertyAccess(string $name): PropertyAccessExpression
     {
         return new PropertyAccessExpression($this, $name);

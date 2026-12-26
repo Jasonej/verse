@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Verse\Node\Expression;
 use Verse\Node\Expression\ArrayLiteral;
 use Verse\Node\Expression\BooleanLiteral;
+use Verse\Node\Expression\CallExpression;
 use Verse\Node\Expression\Identifier;
 use Verse\Node\Expression\ImportedIdentifier;
 use Verse\Node\Expression\NullLiteral;
@@ -86,6 +87,16 @@ final class Printer
         $lines = array_map(fn(string $element): string => "{$indent}{$element},\n", $elements);
 
         return "[\n".implode('', $lines).str_repeat(self::INDENT, $depth).']';
+    }
+
+    private function call(CallExpression $call, int $depth): string
+    {
+        $arguments = array_map(
+            fn(Expression $argument): string => $this->printExpression($argument, $depth),
+            $call->arguments,
+        );
+
+        return "{$this->printExpression($call->expression, $depth)}(".implode(', ', $arguments).')';
     }
 
     private function element(ObjectElement $element, bool $quoteKeys, int $depth): string
@@ -179,6 +190,7 @@ final class Printer
         return match (true) {
             $expression instanceof ArrayLiteral => $this->array($expression, $depth),
             $expression instanceof BooleanLiteral => $expression->value ? 'true' : 'false',
+            $expression instanceof CallExpression => $this->call($expression, $depth),
             $expression instanceof Identifier => $expression->name,
             $expression instanceof ImportedIdentifier => $this->name($expression, typeOnly: false),
             $expression instanceof NullLiteral => 'null',

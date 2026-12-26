@@ -8,6 +8,12 @@ use Verse\TsStatement;
 
 return new File()
     ->add(
+        TsStatement::const('localCall', TsExpression::identifier('String')->call(TsExpression::number(1))),
+        TsStatement::const('exportedCall', TsExpression::identifier('Object')->propertyAccess('keys')->call(
+            TsExpression::object(TsExpression::property('draft', TsExpression::string('Draft'))),
+        ))->export(),
+    )
+    ->add(
         TsStatement::const('localPropertyAccess', TsExpression::string('draft')->propertyAccess('length')),
         TsStatement::const('exportedPropertyAccess', TsExpression::array()->propertyAccess('length'))->export(),
     );
